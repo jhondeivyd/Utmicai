@@ -1,5 +1,6 @@
 import { getContext } from "@/lib/session";
 import { saveProfile, changePassword } from "./actions";
+import SaveButton from "@/components/SaveButton";
 
 export default async function MinhaConta({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
@@ -16,7 +17,7 @@ export default async function MinhaConta({ searchParams }: { searchParams: Promi
             <label>E-mail<input className="input" value={ctx.user.email || ""} readOnly /></label>
           </div>
           <label>Tipo de acesso<input className="input" value={ctx.isAdmin ? "Administrador" : "Utilizador"} readOnly /></label>
-          <div><button className="btn">Guardar</button></div>
+          <div><SaveButton>Guardar</SaveButton></div>
         </form>
         <form action={changePassword} className="card form">
           <h2>Trocar senha</h2>
@@ -24,7 +25,7 @@ export default async function MinhaConta({ searchParams }: { searchParams: Promi
           <label>Nova senha<input className="input" name="new" type="password" autoComplete="new-password" required /></label>
           <label>Confirmar nova senha<input className="input" name="confirm" type="password" autoComplete="new-password" required /></label>
           <div className="note">Requisitos: 8 a 50 caracteres, pelo menos uma letra maiúscula e um número.</div>
-          <div><button className="btn">Trocar senha</button></div>
+          <div><SaveButton aguarde="A trocar…">Trocar senha</SaveButton></div>
         </form>
       </div>
     </>

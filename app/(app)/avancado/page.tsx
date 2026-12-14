@@ -7,6 +7,7 @@ import ConfirmButton from "@/components/ConfirmButton";
 import { saveDashboard, deleteDashboard, addCollaborator, removeCollaborator, setSignup, saveMetaApp } from "./actions";
 import { appUrl } from "@/lib/appurl";
 import CopyBox from "@/components/CopyBox";
+import SaveButton from "@/components/SaveButton";
 
 const YN = ({ name, value }: { name: string; value: boolean }) => (
   <select className="input" name={name} defaultValue={value ? "1" : "0"}><option value="1">Habilitado</option><option value="0">Não habilitado</option></select>
@@ -58,7 +59,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
             <label>ID da configuração de Login para Empresas <span className="mut">• opcional</span>
               <input className="input" autoComplete="off" data-1p-ignore data-lpignore="true" name="meta_config_id" defaultValue={metaApp.cfg} placeholder="ex.: 1879033729913962" /></label>
             <p className="note">Se a sua app usa “Login do Facebook para Empresas”, cole aqui o ID da configuração. As permissões passam a vir dela e o acesso às contas não expira.</p>
-            <div className="inline"><button className="btn">Guardar App</button>
+            <div className="inline"><SaveButton>Guardar App</SaveButton>
               {metaApp.id && <label className="note inline"><input type="checkbox" name="clear_app" /> remover a app</label>}</div>
           </form>
         </div>
@@ -113,7 +114,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
                 <label>Dashboard<select className="input" name="ws" defaultValue={ctx.ws?.id}>{manageable.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
                 <label>Permissão<select className="input" name="role"><option value="viewer">Ver</option><option value="owner">Ver e configurar</option></select></label>
               </div>
-              <div><button className="btn">Novo Colaborador</button></div>
+              <div><SaveButton aguarde="A criar…">Novo Colaborador</SaveButton></div>
             </form>
           ) : <p className="mut">Só o dono do dashboard pode adicionar colaboradores.</p>}
           <div className="collab-list">

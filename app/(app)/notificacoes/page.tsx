@@ -4,6 +4,7 @@ import { getContext } from "@/lib/session";
 import { notifyOf, money } from "@/lib/integrations";
 import { Logo } from "@/components/Icon";
 import { saveNotify, testNotify } from "./actions";
+import SaveButton from "@/components/SaveButton";
 
 const Opt = ({ name, label, tip, value, yes = "Habilitado", no = "Desabilitado" }: { name: string; label: string; tip: string; value: boolean; yes?: string; no?: string }) => (
   <label>{label}<select className="input" name={name} defaultValue={value ? "1" : "0"}><option value="1">{yes}</option><option value="0">{no}</option></select><span className="note">{tip}</span></label>
@@ -72,7 +73,7 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-          <button className="btn">Guardar notificações</button>
+          <SaveButton>Guardar notificações</SaveButton>
         </div>
       </form>
       {tg && <form action={testNotify} style={{ marginTop: 8 }}><input type="hidden" name="ws" value={ws.id} /><button className="btn btn-ghost btn-sm">Enviar relatório de teste agora</button></form>}

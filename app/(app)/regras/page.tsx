@@ -8,6 +8,7 @@ import { RULE_METRICS, OPS, WINDOWS, ACTIONS, LEVELS, FREQS } from "@/lib/rules"
 import ConfirmButton from "@/components/ConfirmButton";
 import Icon from "@/components/Icon";
 import { saveRule, toggleRule, deleteRule, testRule } from "./actions";
+import SaveButton from "@/components/SaveButton";
 
 const TEMPLATES = [
   { name: "Pausar conjunto sem venda", level: "adset", time_window: "today", conditions: [{ metric: "spend", op: "gte", value: 60 }, { metric: "sales", op: "eq", value: 0 }], action: "pause", frequency_min: 15 },
@@ -158,7 +159,7 @@ export default async function Regras({ searchParams }: { searchParams: Promise<R
             <label>Limite de Execuções Diária<select className="input" name="daily_limit" defaultValue={editing.daily_limit ?? ""}><option value="">Sem Limite</option>{Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
             <label className="inline" style={{ display: "inline-flex" }}><input type="checkbox" name="dry_run" defaultChecked={!!editing.dry_run} /> Modo simulação (só regista e avisa, não mexe no Meta)</label>
             <label className="inline" style={{ display: "inline-flex" }}><input type="checkbox" name="notify" defaultChecked={editing.notify !== false} /> Avisar no Telegram quando agir</label>
-            <div className="inline" style={{ justifyContent: "flex-end" }}><Link className="btn btn-ghost" href="/regras">Cancelar</Link><button className="btn">Salvar</button></div>
+            <div className="inline" style={{ justifyContent: "flex-end" }}><Link className="btn btn-ghost" href="/regras">Cancelar</Link><SaveButton>Salvar</SaveButton></div>
           </form>
         </>
       )}

@@ -10,6 +10,7 @@ import Icon from "@/components/Icon";
 import ConfirmButton from "@/components/ConfirmButton";
 import { saveSettings, testTelegram, testCapi, testMeta, rotateToken, saveAccounts, disconnectMeta, createConnectLink } from "./actions";
 import { appCreds, listAdAccounts } from "@/lib/metaoauth";
+import SaveButton from "@/components/SaveButton";
 
 const META_PARAMS = "utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}";
 const TABS: [string, string, string][] = [["anuncios", "Anúncios", "meta"], ["webhooks", "Webhooks", "plug"], ["utms", "UTMs", "utm"], ["pixel", "Pixel", "events"], ["testes", "Testes", "play"]];
@@ -112,7 +113,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
                     hint="Business Manager → Configurações → Usuários do sistema → escolha ou crie um utilizador → Gerar novo token → escolha uma app → marque ads_read e ads_management." />
                   <label>Contas de anúncio (IDs) <span className="note">— pode deixar vazio: depois de guardar, aparece a lista para escolher</span>
                     <input className="input" name="meta_ad_account_ids" defaultValue={ws.meta_ad_account_ids || ""} placeholder="act_123456789, act_987654321" autoComplete="off" data-1p-ignore data-lpignore="true" /></label>
-                  <div><button className="btn">Guardar token</button></div>
+                  <div><SaveButton>Guardar token</SaveButton></div>
                 </form>
               );
               return appId
@@ -143,7 +144,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
                   ))}
                   {!adAccounts.length && <p className="mut">Esta conta do Facebook não tem contas de anúncio.</p>}
                 </div>
-                <button className="btn">Guardar e sincronizar</button>
+                <SaveButton aguarde="A sincronizar…">Guardar e sincronizar</SaveButton>
               </form>
             ) : (
               <>
@@ -175,7 +176,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
             <label>Mapeamento de campos (KashPay / genérico) <span className="note">— deixe vazio para detecção automática</span>
               <textarea className="input" autoComplete="off" name="generic_mapping" defaultValue={ws.generic_mapping ? JSON.stringify(ws.generic_mapping, null, 2) : ""}
                 placeholder={`{"external_id":"data.id","status":"data.status","amount":"data.amount","amount_divisor":100}`} /></label>
-            <div><button className="btn">Guardar</button></div>
+            <div><SaveButton>Guardar</SaveButton></div>
           </form>
           <div className="card" style={{ gridColumn: "1/-1" }}>
             <h2>Últimos webhooks recebidos</h2>
@@ -212,7 +213,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
           </div>
           <Secret name="capi_token" label="Token da API de Conversões" set={!!ws.capi_token} hint="Gerenciador de Eventos → Pixel → Configurações → Gerar token de acesso." />
           <p className="note warn">Se o checkout também envia Purchase pelo Pixel dele, deixe só um dos dois a enviar, para não contar a venda duas vezes.</p>
-          <div><button className="btn">Guardar</button></div>
+          <div><SaveButton>Guardar</SaveButton></div>
         </form>
       )}
 
