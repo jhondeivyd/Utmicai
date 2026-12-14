@@ -27,15 +27,16 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
   const manageable = ctx.workspaces.filter((w) => ctx.isAdmin || w.role === "owner");
   const editing: any = sp.edit ? (wss || []).find((w: any) => w.id === sp.edit) : sp.new ? { timezone: "Europe/Lisbon", currency: "EUR", view_type: "normal", count_interest: true, meta_cache: true } : null;
   const msg = sp.m ? decodeURIComponent(sp.m) : null;
-  let signupOpen = false, users: any[] = [], wsCount: Record<string, number> = {}, metaApp = { id: "", secret: false };
+  let signupOpen = false, users: any[] = [], wsCount: Record<string, number> = {}, metaApp = { id: "", secret: false, cfg: "" };
   if (ctx.isAdmin) {
     const [{ data: st }, { data: us }, { data: allMem }, { data: appRows }] = await Promise.all([
       db.from("app_settings").select("value").eq("key", "signup_open").maybeSingle(),
       db.from("profiles").select("user_id,email,full_name,is_admin,created_at").order("created_at", { ascending: false }).limit(200),
       db.from("members").select("user_id,role"),
-      db.from("app_settings").select("key,value").in("key", ["meta_app_id", "meta_app_secret"])
+      db.from("app_settings").select("key,value").in("key", ["meta_app_id", "meta_app_secret", "meta_config_id"])
     ]);
-    metaApp = { id: (appRows || []).find((x: any) => x.key === "meta_app_id")?.value || "", secret: !!(appRows || []).find((x: any) => x.key === "meta_app_secret")?.value };
+    const pick = (k: string) => (appRows || []).find((x: any) => x.key === k)?.value || "";
+    metaApp = { id: pick("meta_app_id"), secret: !!pick("meta_app_secret"), cfg: pick("meta_config_id") };
     signupOpen = st?.value === "true";
     users = us || [];
     for (const m of allMem || []) if (m.role === "owner") wsCount[m.user_id] = (wsCount[m.user_id] || 0) + 1;
@@ -54,6 +55,9 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
               <label>Chave secreta da App {metaApp.secret ? <span className="ok">• definida</span> : <span className="mut">• vazia</span>}
                 <input className="input" name="meta_app_secret" type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" placeholder={metaApp.secret ? "deixe vazio para manter" : "cole aqui"} /></label>
             </div>
+            <label>ID da configuração de Login para Empresas <span className="mut">• opcional</span>
+              <input className="input" autoComplete="off" data-1p-ignore data-lpignore="true" name="meta_config_id" defaultValue={metaApp.cfg} placeholder="ex.: 1879033729913962" /></label>
+            <p className="note">Se a sua app usa “Login do Facebook para Empresas”, cole aqui o ID da configuração. As permissões passam a vir dela e o acesso às contas não expira.</p>
             <div className="inline"><button className="btn">Guardar App</button>
               {metaApp.id && <label className="note inline"><input type="checkbox" name="clear_app" /> remover a app</label>}</div>
           </form>

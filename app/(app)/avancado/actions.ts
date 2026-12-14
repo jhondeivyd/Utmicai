@@ -107,13 +107,16 @@ export async function saveMetaApp(fd: FormData) {
   const db = admin();
   const id = String(fd.get("meta_app_id") || "").trim();
   const secret = String(fd.get("meta_app_secret") || "").trim();
+  const cfg = String(fd.get("meta_config_id") || "").trim();
   const rows: any[] = [];
   if (fd.get("clear_app")) {
-    await db.from("app_settings").delete().in("key", ["meta_app_id", "meta_app_secret"]);
+    await db.from("app_settings").delete().in("key", ["meta_app_id", "meta_app_secret", "meta_config_id"]);
     return back("App do Facebook removida");
   }
   if (id) rows.push({ key: "meta_app_id", value: id });
   if (secret) rows.push({ key: "meta_app_secret", value: secret });
+  if (cfg) rows.push({ key: "meta_config_id", value: cfg });
+  else await db.from("app_settings").delete().eq("key", "meta_config_id");
   if (!rows.length) return back("Preencha o ID da App (e a Chave secreta, na primeira vez)", false);
   const { error } = await db.from("app_settings").upsert(rows);
   if (error) return back(error.message, false);

@@ -17,7 +17,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   if (link.used_at) return bad("Este link já foi usado. Peça um novo no painel.");
   if (new Date(link.expires_at) < new Date()) return bad("Este link expirou. Peça um novo no painel.");
 
-  const { id } = await appCreds();
+  const { id, configId } = await appCreds();
   if (!id) return bad("A App do Facebook ainda não está configurada");
-  return NextResponse.redirect(authUrl(id, origin, `l.${token}`));
+  return NextResponse.redirect(authUrl(id, origin, `l.${token}`, configId));
 }
