@@ -23,10 +23,32 @@ export async function logWebhook(wsId: string | null, provider: string, payload:
   } catch {}
 }
 
+
+// Filtro de UTM: "PF96PESSOAL, ITA" — a venda fica no dashboard cuja campanha bate certo.
+export function utmMatches(filtro: string | null | undefined, utms: any) {
+  const termos = String(filtro || "").split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+  if (!termos.length) return null; // sem filtro definido
+  const alvo = [utms?.utm_campaign, utms?.utm_medium, utms?.utm_content, utms?.utm_source]
+    .filter(Boolean).join(" ").toLowerCase();
+  return termos.some((t) => alvo.includes(t));
+}
+
+// Se a venda não é deste dashboard, procura um irmão (do mesmo dono) a quem pertença
+async function dashboardCerto(ws: any, utms: any) {
+  const meu = utmMatches(ws.utm_filter, utms);
+  if (meu !== false) return ws;            // sem filtro, ou bate certo
+  const db = admin();
+  const { data: irmaos } = await db.from("workspaces").select("*")
+    .eq("created_by", ws.created_by).neq("id", ws.id);
+  for (const outro of irmaos || []) if (utmMatches(outro.utm_filter, utms) === true) return outro;
+  return ws;                                // não bate com nenhum: fica onde chegou
+}
+
 const RANK: Record<string, number> = { pending: 0, canceled: 1, approved: 2, refunded: 3, chargeback: 4 };
 
 // Guarda/atualiza a venda, associa ao clique, envia CAPI e Telegram.
-export async function ingestSale(ws: any, provider: string, sale: NormalizedSale, rawPayload: any) {
+export async function ingestSale(wsEntrada: any, provider: string, sale: NormalizedSale, rawPayload: any) {
+  let ws = wsEntrada;
   const db = admin();
 
   // 1. clique (cid) → UTMs + dados do visitante
@@ -42,6 +64,9 @@ export async function ingestSale(ws: any, provider: string, sale: NormalizedSale
     : {};
   if (!utms.utm_source && !utms.utm_campaign) utms = findUtms(rawPayload); // fallback: UTMs no próprio payload
 
+  // 1b. a venda pertence a este dashboard? (filtro de UTM)
+  ws = await dashboardCerto(ws, utms);
+
   // 2. venda existente → merge sem apagar dados nem "voltar" status
   const { data: existing } = await db.from("sales").select("*")
     .eq("workspace_id", ws.id).eq("provider", provider).eq("external_id", sale.external_id).maybeSingle();
@@ -56,6 +81,7 @@ export async function ingestSale(ws: any, provider: string, sale: NormalizedSale
     payment_ref: sale.payment_ref, amount: sale.amount || null, currency: sale.currency || ws.currency,
     product_name: sale.product_name, customer_email: sale.customer_email, customer_name: sale.customer_name,
     customer_phone: sale.customer_phone, customer_ip: sale.customer_ip, payment_method: sale.payment_method,
+    net_amount: sale.net_amount ?? null,
     click_id: click?.id || null, ...utms, ...(utms.utm_source || utms.utm_campaign ? utmToAd(utms) : {})
   };
   for (const [k, v] of Object.entries(fields)) {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getWorkspaceByToken, ingestSale, logWebhook } from "./ingest";
-import { normalizeGeneric } from "./normalize";
+import { normalizeGeneric, normalizeKashpay } from "./normalize";
 
 export async function handleGeneric(req: NextRequest, token: string, provider: string) {
   const ws = await getWorkspaceByToken(token);
@@ -11,7 +11,10 @@ export async function handleGeneric(req: NextRequest, token: string, provider: s
   try { payload = JSON.parse(raw); }
   catch { payload = Object.fromEntries(new URLSearchParams(raw)); } // form-urlencoded
 
-  const sale = normalizeGeneric(payload, ws.generic_mapping);
+  // a KashPay tem leitor próprio (valores em cêntimos); o mapeamento manual continua a mandar
+  const sale = provider === "kashpay" && !ws.generic_mapping
+    ? normalizeKashpay(payload)
+    : normalizeGeneric(payload, ws.generic_mapping);
   if (!sale) {
     await logWebhook(ws.id, provider, payload, "ignorado: sem id da venda");
     return NextResponse.json({ ok: true, ignored: true });

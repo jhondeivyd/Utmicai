@@ -73,7 +73,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
         <div className="grid g-adv">
           <div className="card form">
             <div className="card-h"><h2><span style={{ display: "inline-flex", verticalAlign: "-3px", marginRight: 6 }}><Icon name="meta" /></span>Conta do Facebook</h2>
-              <span className={"badge " + (linked ? "b-approved" : "b-pending")}>{linked ? "Ligada" : "Não ligada"}</span></div>
+              <span className={"badge " + (accErr ? "b-refunded" : linked ? "b-approved" : "b-pending")}>{accErr ? "Com erro" : linked ? "Ligada" : "Não ligada"}</span></div>
             {!linked ? (
               <>
                 <p className="note">Clique no botão, entre com o seu Facebook e escolha as contas de anúncio. Não precisa de copiar nenhum token.</p>
@@ -83,7 +83,9 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
                       <form action={createConnectLink}>{H}<button className="btn btn-ghost" style={{ width: "100%", justifyContent: "center" }}><Icon name="copy" size={15} />Copiar link para navegador multilogin</button></form>
                       <span className="note">Use o link quando a conta de anúncio estiver noutro navegador (multilogin / anti-detect) ou for de um colaborador.</span>
                     </div>
-                  : <div className="flash e">{ctx.isAdmin ? <>Configure primeiro a App do Facebook em <Link className="pos" href="/avancado#appfb">Avançado</Link> — é o primeiro cartão da página.</> : "O administrador ainda não ativou a ligação com o Facebook."}</div>}
+                  : !ctx.isAdmin
+                    ? <div className="flash e">O administrador ainda não ativou a ligação com o Facebook.</div>
+                    : <div className="flash">O botão de um clique precisa de uma App do Facebook, configurada em <Link className="pos" href="/avancado#appfb">Avançado</Link>. Enquanto não a tiver, use o <b>token do Business Manager</b> aqui em baixo — funciona igual e não caduca.</div>}
               </>
             ) : (
               <>
@@ -91,33 +93,43 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
                   <div><b>{ws.meta_account_name || "Conta ligada"}</b>
                     <div className="note">{expDays === null ? "Acesso sem prazo" : expDays > 7 ? `O acesso renova-se dentro de ${expDays} dias` : expDays > 0 ? `⚠️ O acesso termina em ${expDays} dia(s) — ligue outra vez` : "⚠️ O acesso expirou — ligue outra vez"}</div></div>
                   <div className="dash-act">
-                    <a className="btn btn-ghost btn-sm" href={`/api/meta/login?ws=${ws.id}`}>Ligar outra vez</a>
-                    <form action={createConnectLink}>{H}<button className="btn btn-ghost btn-sm">Link p/ multilogin</button></form>
+                    {appId && <>
+                      <a className="btn btn-ghost btn-sm" href={`/api/meta/login?ws=${ws.id}`}>Ligar outra vez</a>
+                      <form action={createConnectLink}>{H}<button className="btn btn-ghost btn-sm">Link p/ multilogin</button></form>
+                    </>}
                     <form action={disconnectMeta}>{H}<ConfirmButton className="btn btn-ghost btn-sm" msg="Desligar o Facebook deste dashboard? As campanhas deixam de atualizar.">Desligar</ConfirmButton></form>
                   </div>
                 </div>
-                {expDays !== null && expDays <= 7 && <div className="flash e">Carregue em “Ligar outra vez” para renovar o acesso por mais 60 dias.</div>}
+                {expDays !== null && expDays <= 7 && appId && <div className="flash e">Carregue em “Ligar outra vez” para renovar o acesso por mais 60 dias.</div>}
+                {!appId && <p className="note">Ligada por token do Business Manager. O botão de login e o link para multilogin só aparecem depois de haver uma App do Facebook configurada em <Link className="pos" href="/avancado#appfb">Avançado</Link>.</p>}
               </>
             )}
-            {ctx.isAdmin && (
-              <details style={{ marginTop: 6 }}>
-                <summary className="note">Avançado: usar um token colado à mão</summary>
+            {ctx.isAdmin && (() => {
+              const tokenForm = (
                 <form action={saveSettings} className="form" style={{ marginTop: 8 }}>
                   {H}
                   <Secret name="meta_access_token" label="Token de acesso" set={linked}
-                    hint="Business Manager → Usuários do sistema → Gerar token com ads_read e ads_management." />
-                  <label>Contas de anúncio (IDs)<input className="input" name="meta_ad_account_ids" defaultValue={ws.meta_ad_account_ids || ""} placeholder="act_123456789, act_987654321" autoComplete="off" data-1p-ignore data-lpignore="true" /></label>
-                  <div><button className="btn btn-ghost btn-sm">Guardar</button></div>
+                    hint="Business Manager → Configurações → Usuários do sistema → escolha ou crie um utilizador → Gerar novo token → escolha uma app → marque ads_read e ads_management." />
+                  <label>Contas de anúncio (IDs) <span className="note">— pode deixar vazio: depois de guardar, aparece a lista para escolher</span>
+                    <input className="input" name="meta_ad_account_ids" defaultValue={ws.meta_ad_account_ids || ""} placeholder="act_123456789, act_987654321" autoComplete="off" data-1p-ignore data-lpignore="true" /></label>
+                  <div><button className="btn">Guardar token</button></div>
                 </form>
-              </details>
-            )}
+              );
+              return appId
+                ? <details style={{ marginTop: 6 }}><summary className="note">Avançado: usar um token colado à mão</summary>{tokenForm}</details>
+                : <div style={{ marginTop: 10, borderTop: "1px solid var(--line)", paddingTop: 12 }}>
+                    <h2 style={{ fontSize: 14, margin: "0 0 2px" }}>Token do Business Manager</h2>
+                    <p className="note">Não precisa de criar app nem de confirmar telefone. O token do “utilizador do sistema” não caduca, e serve para cada Business Manager que tiver.</p>
+                    {tokenForm}
+                  </div>;
+            })()}
           </div>
 
           <div className="card">
             <div className="card-h"><h2>Contas de Anúncio</h2>
               {linked && !sp.pick && <Link className="btn btn-ghost btn-sm" href="/integracoes?tab=anuncios&pick=1">Alterar</Link>}</div>
             {!linked ? <p className="mut">Ligue a sua conta do Facebook para ver aqui as contas de anúncio.</p> : accErr ? (
-              <div className="flash e">{accErr} — carregue em “Ligar outra vez”.</div>
+              <div className="flash e"><b>O Facebook recusou o pedido:</b> {accErr}<div className="note" style={{ marginTop: 6 }}>O token está guardado mas não dá acesso aos dados. Gere um token novo noutro Business Manager, ou carregue em “Desligar”.</div></div>
             ) : adAccounts ? (
               <form action={saveAccounts} className="form">
                 {H}

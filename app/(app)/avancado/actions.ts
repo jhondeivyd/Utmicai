@@ -12,6 +12,7 @@ function readDash(fd: FormData) {
   return {
     name: String(fd.get("name") || "").trim(),
     description: String(fd.get("description") || "").trim() || null,
+    utm_filter: String(fd.get("utm_filter") || "").trim() || null,
     timezone: TIMEZONES.some(([v]) => v === tz) ? tz : "Europe/Lisbon",
     currency: CURRENCIES.some(([v]) => v === cur) ? cur : "EUR",
     view_type: VIEW_TYPES.some(([v]) => v === vt) ? vt : "normal",

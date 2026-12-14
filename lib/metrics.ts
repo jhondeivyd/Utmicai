@@ -46,8 +46,14 @@ export function addSale(m: M, s: any, c: Costs) {
   if (s.status === "approved") {
     m.sales++; m.revenue += amt;
     m.taxes += (amt * c.tax) / 100;
-    m.fees += (amt * c.fee) / 100;
-    for (const f of c.feeList || []) if (f.method === "todas" || f.method === (s.payment_method || "card")) m.fees += (amt * f.percent) / 100 + f.fixed;
+    // quando o checkout diz quanto ficou líquido, essa é a taxa real — não se somam as taxas configuradas
+    const liquido = Number(s.net_amount);
+    if (s.net_amount != null && liquido > 0 && liquido <= amt) {
+      m.fees += amt - liquido;
+    } else {
+      m.fees += (amt * c.fee) / 100;
+      for (const f of c.feeList || []) if (f.method === "todas" || f.method === (s.payment_method || "card")) m.fees += (amt * f.percent) / 100 + f.fixed;
+    }
     m.fixed_costs += c.fixed;
     m.product_costs += c.products[String(s.product_name || "").toLowerCase().trim()] || 0;
     if (s.customer_email) m.customers.add(s.customer_email);

@@ -15,6 +15,7 @@ export type NormalizedSale = {
   customer_ip?: string | null;
   approved_at?: string | null;
   payment_method?: string | null;
+  net_amount?: number | null;
 };
 
 export type Utms = {
@@ -182,5 +183,42 @@ export function utmToAd(u: Utms) {
     adset_id: s.id, adset_name: s.name,
     ad_id: a.id, ad_name: a.name,
     placement: u.utm_term || null
+  };
+}
+
+// ---------- KashPay ----------
+// A KashPay manda os valores em cêntimos (amount: 900 = €9,00) e diz o líquido
+// depois da taxa dela (net_amount). O nome do produto vem na lista "offers".
+export function normalizeKashpay(payload: any): NormalizedSale | null {
+  const d = payload?.data ?? payload;
+  if (!d || typeof d !== "object") return null;
+  const id = d.id ?? d.order_id ?? d.transaction_id;
+  if (id === undefined || id === null || id === "") return null;
+
+  const cents = (v: any) => (v === undefined || v === null || v === "" ? null : Math.round(toNumber(v)) / 100);
+  const offer = Array.isArray(d.offers) ? d.offers.find((o: any) => o?.type === "main") || d.offers[0] : null;
+  const nome = (offer?.name ?? d.product?.name ?? d.product_name);
+
+  // "order.refunded" / "subscription.failed" etc. ajudam quando o status é ambíguo
+  const evento = String(payload?.event ?? "");
+  let status = normalizeStatus(d.status);
+  if (/refund/i.test(evento)) status = "refunded";
+  else if (/charge_?back|dispute/i.test(evento)) status = "chargeback";
+  if (d.refunded_at && status === "approved") status = "refunded";
+  if (d.chargeback_at && status !== "chargeback") status = "chargeback";
+
+  const str = (v: any) => (v === undefined || v === null || v === "" ? null : String(v).trim() || null);
+  return {
+    external_id: String(id),
+    status,
+    amount: cents(d.amount ?? offer?.total ?? offer?.price) ?? 0,
+    net_amount: cents(d.net_amount),
+    currency: str(d.currency)?.toUpperCase() ?? null,
+    product_name: str(nome),
+    customer_email: str(d.customer?.email)?.toLowerCase() ?? null,
+    customer_name: str(d.customer?.name),
+    customer_phone: str(d.customer?.phone),
+    customer_ip: str(d.customer?.ip ?? d.ip),
+    payment_method: normalizeMethod(d.payment_method ?? d.payment_details?.card_brand)
   };
 }

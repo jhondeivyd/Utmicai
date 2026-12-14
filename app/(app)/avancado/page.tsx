@@ -18,7 +18,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
   const db = admin();
   const ids = ctx.workspaces.map((w) => w.id);
   const [{ data: wss }, { data: mem }] = await Promise.all([
-    ids.length ? db.from("workspaces").select("id,name,description,timezone,currency,view_type,count_shipping,count_interest,meta_cache").in("id", ids).order("created_at") : Promise.resolve({ data: [] as any[] }),
+    ids.length ? db.from("workspaces").select("id,name,description,timezone,currency,view_type,count_shipping,count_interest,meta_cache,utm_filter").in("id", ids).order("created_at") : Promise.resolve({ data: [] as any[] }),
     ids.length ? db.from("members").select("workspace_id,user_id,role").in("workspace_id", ids) : Promise.resolve({ data: [] as any[] })
   ]);
   const uids = [...new Set((mem || []).map((m: any) => m.user_id))];
@@ -76,6 +76,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
                   {w.description && <div className="note">{w.description}</div>}
                   <div className="dash-meta">
                     <span>{viewLabel(w.view_type)}</span><span>{tzLabel(w.timezone)}</span><span>{curLabel(w.currency)}</span>
+                    {w.utm_filter && <span>Campanhas: {w.utm_filter}</span>}
                     <span>Contabilizar juros: {w.count_interest ? "habilitado" : "não habilitado"}</span>
                   </div>
                 </div>
@@ -165,6 +166,10 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
             </label>
             <label>Moeda da conta
               <select className="input" name="currency" defaultValue={editing.currency}>{CURRENCIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            </label>
+            <label>Filtro de campanhas (UTM)
+              <input className="input" name="utm_filter" defaultValue={editing.utm_filter || ""} placeholder="Ex.: PF96PESSOAL, ITA" autoComplete="off" />
+              <span className="note">Deixe vazio para aceitar todas as vendas que chegam a este dashboard. Se preencher, só ficam as vendas cuja campanha contenha um destes textos — as outras vão para o dashboard a que pertencem. Separe por vírgulas.</span>
             </label>
             <label>Contabilizar frete<YN name="count_shipping" value={!!editing.count_shipping} /></label>
             <label>Contabilizar juros<YN name="count_interest" value={!!editing.count_interest} /></label>

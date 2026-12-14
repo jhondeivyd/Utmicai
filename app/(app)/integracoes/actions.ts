@@ -4,6 +4,7 @@ import { assertCanEdit } from "@/lib/session";
 import { admin } from "@/lib/supabase/admin";
 import { sendTelegram, sendCapiPurchase } from "@/lib/integrations";
 import { syncWorkspaceSpend } from "@/lib/ingest";
+import { listAdAccounts } from "@/lib/metaoauth";
 
 const SECRET = ["meta_access_token", "capi_token", "telegram_bot_token", "stripe_webhook_secret"];
 const PLAIN = ["meta_ad_account_ids", "pixel_id", "capi_test_event_code", "telegram_chat_id"];
@@ -24,6 +25,19 @@ export async function saveSettings(fd: FormData) {
     const raw = String(fd.get("generic_mapping") || "").trim();
     if (!raw) upd.generic_mapping = null;
     else { try { upd.generic_mapping = JSON.parse(raw); } catch { return back("Mapeamento não é um JSON válido", false); } }
+  }
+  // um token só é guardado depois de se provar que funciona
+  if (upd.meta_access_token) {
+    try {
+      const contas = await listAdAccounts(upd.meta_access_token);
+      upd.meta_account_name = "Token do Business Manager";
+      upd.meta_token_expires_at = null;
+      const { error: e1 } = await admin().from("workspaces").update(upd).eq("id", wsId);
+      if (e1) return back(e1.message, false);
+      return back(`Token válido — ${contas.length} conta(s) de anúncio encontrada(s). Escolha ao lado quais quer acompanhar.`);
+    } catch (e: any) {
+      return back(`O Facebook recusou este token: ${e?.message || "erro desconhecido"}. Nada foi guardado.`, false);
+    }
   }
   const { error } = await admin().from("workspaces").update(upd).eq("id", wsId);
   if (error) return back(error.message, false);
