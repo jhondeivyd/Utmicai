@@ -40,12 +40,13 @@ export async function exchangeCode(code: string, origin: string) {
   const short = await gget(`${GRAPH()}/oauth/access_token?${new URLSearchParams({
     client_id: id, client_secret: secret, redirect_uri: redirectUri(origin), code
   })}`);
-  // Token de utilizador do sistema (config_id) nao expira e nao se troca por outro.
-  const long = configId ? short : await gget(`${GRAPH()}/oauth/access_token?${new URLSearchParams({
+  // Token de utilizador do sistema nao se troca por outro e nao expira;
+  // o token de pessoa troca-se por um de longa duracao (cerca de 60 dias).
+  const long = await gget(`${GRAPH()}/oauth/access_token?${new URLSearchParams({
     grant_type: "fb_exchange_token", client_id: id, client_secret: secret, fb_exchange_token: short.access_token
-  })}`);
+  })}`).catch(() => short);
   const token = long.access_token as string;
-  const expires = configId ? 0 : Number(long.expires_in || short.expires_in || 0);
+  const expires = Number(long.expires_in || short.expires_in || 0);
   const me = await gget(`${GRAPH()}/me?fields=name&access_token=${token}`).catch(() => ({ name: null }));
   return { token, name: me.name as string | null, expiresAt: expires ? new Date(Date.now() + expires * 1000).toISOString() : null };
 }

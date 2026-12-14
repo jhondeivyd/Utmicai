@@ -1,4 +1,5 @@
 import { Logo } from "@/components/Icon";
+import Voltar from "./Voltar";
 
 export const dynamic = "force-dynamic";
 
@@ -6,6 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function Ligado({ searchParams }: { searchParams: Promise<{ e?: string; nome?: string; ws?: string }> }) {
   const sp = await searchParams;
   const erro = sp.e;
+  const destino = "/integracoes?tab=anuncios";
   return (
     <div className="login">
       <div className="card form" style={{ textAlign: "center", gap: 14 }}>
@@ -14,12 +16,14 @@ export default async function Ligado({ searchParams }: { searchParams: Promise<{
           <>
             <h2 style={{ margin: 0 }}>Não deu para ligar</h2>
             <p className="note">{erro}</p>
+            <a className="btn" href={destino}>Voltar ao UtmCai</a>
           </>
         ) : (
           <>
             <div style={{ fontSize: 40, lineHeight: 1 }}>✅</div>
             <h2 style={{ margin: 0 }}>Facebook ligado{sp.nome ? ` — ${sp.nome}` : ""}</h2>
-            <p className="note">Pode fechar esta janela. Volte ao UtmCai no seu navegador normal{sp.ws ? "" : ""} e escolha as contas de anúncio em Integrações → Anúncios.</p>
+            <Voltar destino={destino} />
+            <p className="note">Se nada acontecer, carregue no botão acima. Depois escolha as contas de anúncio em Integrações → Anúncios.</p>
           </>
         )}
       </div>
