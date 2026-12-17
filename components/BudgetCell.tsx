@@ -1,5 +1,16 @@
 "use client";
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
+
+function BotaoOk() {
+  const { pending } = useFormStatus();
+  return (
+    <button className="btn btn-sm" disabled={pending} aria-busy={pending}>
+      {pending ? <><span className="spin" aria-hidden /> a enviar…</> : "OK"}
+    </button>
+  );
+}
+
 export default function BudgetCell({ action, hidden, value, display, editable }:
   { action: (fd: FormData) => void; hidden: Record<string, string>; value: number | null; display: string; editable: boolean }) {
   const [edit, setEdit] = useState(false);
@@ -12,7 +23,7 @@ export default function BudgetCell({ action, hidden, value, display, editable }:
     }}>
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <input className="input budget-input" name="value" defaultValue={value} inputMode="decimal" autoFocus />
-      <button className="btn btn-sm">OK</button>
+      <BotaoOk />
       <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEdit(false)}>×</button>
     </form>
   );

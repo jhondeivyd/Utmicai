@@ -1,13 +1,14 @@
 "use client";
 import { useFormStatus } from "react-dom";
 
-// Botão que mostra que está a trabalhar, para a pessoa ver que o clique foi registado
-export default function SaveButton({ children, aguarde = "A guardar…", className = "btn" }:
-  { children: React.ReactNode; aguarde?: string; className?: string }) {
+// Botão de envio que mostra que está a trabalhar: roda uma catraca e bloqueia
+// até a ação terminar, para a pessoa ver que o clique foi registado.
+export default function SaveButton({ children, aguarde = "A guardar…", className = "btn", title }:
+  { children: React.ReactNode; aguarde?: string; className?: string; title?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button className={className} disabled={pending} aria-busy={pending}
-      style={pending ? { opacity: 0.7, cursor: "progress" } : undefined}>
+    <button className={className} title={title} disabled={pending} aria-busy={pending}>
+      {pending && <span className="spin" aria-hidden />}
       {pending ? aguarde : children}
     </button>
   );

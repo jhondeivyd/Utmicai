@@ -6,6 +6,7 @@ import { loadPeriod, loadExtraCosts } from "@/lib/data";
 import { totals, aggregate, byDay, byHour, groupCount, placementLabel, fmt } from "@/lib/metrics";
 import { readFilters, applyFilters, filterOptions, METHOD_LABEL, TIPO_LABEL, TIPOS } from "@/lib/filters";
 import FilterBar from "@/components/FilterBar";
+import SaveButton from "@/components/SaveButton";
 import { DailyChart, HourChart, HBars, Funnel } from "@/components/Charts";
 import { syncNow } from "./actions";
 
@@ -83,7 +84,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
         <div className="inline">
           <span className="updated">{lastSync === null ? "Meta nunca sincronizado" : lastSync < 2 ? "Atualizado agora mesmo" : `Atualizado há ${lastSync < 60 ? lastSync + " min" : Math.round(lastSync / 60) + " h"}`}</span>
           {ctx.canEdit && ws.meta_access_token && (
-            <form action={syncNow}><input type="hidden" name="ws" value={ws.id} /><input type="hidden" name="days" value="3" /><button className="btn btn-sm">Atualizar</button></form>
+            <form action={syncNow}><input type="hidden" name="ws" value={ws.id} /><input type="hidden" name="days" value="3" /><SaveButton className="btn btn-sm" aguarde="A atualizar…">Atualizar</SaveButton></form>
           )}
         </div>
       </div>
