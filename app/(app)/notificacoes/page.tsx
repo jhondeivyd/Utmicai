@@ -5,6 +5,7 @@ import { notifyOf, money } from "@/lib/integrations";
 import { Logo } from "@/components/Icon";
 import { saveNotify, testNotify } from "./actions";
 import SaveButton from "@/components/SaveButton";
+import AppMovel from "@/components/AppMovel";
 
 const Opt = ({ name, label, tip, value, yes = "Habilitado", no = "Desabilitado" }: { name: string; label: string; tip: string; value: boolean; yes?: string; no?: string }) => (
   <label>{label}<select className="input" name={name} defaultValue={value ? "1" : "0"}><option value="1">{yes}</option><option value="0">{no}</option></select><span className="note">{tip}</span></label>
@@ -25,6 +26,7 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
     <>
       {msg && <div className={"flash" + (msg.startsWith("e:") ? " e" : "")}>{msg.slice(msg.indexOf(":") + 1)}</div>}
       {!tg && <div className="flash e">Ligue o Telegram no fim desta página para receber as notificações.</div>}
+      <div style={{ marginBottom: 14 }}><AppMovel /></div>
       <form action={saveNotify}>
         <input type="hidden" name="ws" value={ws.id} />
         <div className="grid g-adv">

@@ -1,6 +1,7 @@
 import { admin } from "./supabase/admin";
 import { NormalizedSale, Utms, findClickId, findUtms, utmToAd } from "./normalize";
-import { saleMessage, sendCapiPurchase, sendTelegram, notifyOf } from "./integrations";
+import { saleMessage, sendCapiPurchase, sendTelegram, notifyOf, money } from "./integrations";
+import { avisarVenda } from "./push";
 import { costsFrom, totals } from "./metrics";
 
 // valor líquido da venda (depois de imposto e taxas), para a notificação
@@ -117,6 +118,13 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
       const err = await sendCapiPurchase(ws, saved, click);
       await db.from("sales").update(err ? { capi_error: err } : { capi_sent_at: new Date().toISOString(), capi_error: null })
         .eq("id", saved.id);
+    }
+    if (!saved.notified_at && notifyOf(ws).approved) {
+      const liquido = await netOf(ws, saved);
+      const rotulo = tipo === "renovacao" ? "Renovação" : tipo === "assinatura" ? "Nova assinatura" : "Venda aprovada";
+      await avisarVenda(ws, `${rotulo}! ${ws.name}`,
+        `${notifyOf(ws).value === "comissao" ? "Comissão" : "Valor"}: ${money(notifyOf(ws).value === "comissao" ? liquido : Number(saved.amount) || 0, ws.currency)}${saved.product_name ? ` · ${saved.product_name}` : ""}`
+      ).catch(() => {});
     }
     if (!saved.notified_at && ws.telegram_bot_token && ws.telegram_chat_id && notifyOf(ws).approved) {
       const err = await sendTelegram(ws, saleMessage(ws, saved, await netOf(ws, saved)));
