@@ -4,7 +4,7 @@ import { getContext } from "@/lib/session";
 import { resolveRange, addDays } from "@/lib/dates";
 import { loadPeriod, loadExtraCosts } from "@/lib/data";
 import { totals, aggregate, byDay, byHour, groupCount, placementLabel, fmt } from "@/lib/metrics";
-import { readFilters, applyFilters, filterOptions, METHOD_LABEL } from "@/lib/filters";
+import { readFilters, applyFilters, filterOptions, METHOD_LABEL, TIPO_LABEL, TIPOS } from "@/lib/filters";
 import FilterBar from "@/components/FilterBar";
 import { DailyChart, HourChart, HBars, Funnel } from "@/components/Charts";
 import { syncNow } from "./actions";
@@ -53,6 +53,15 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
   }).filter((x) => ["card", "pix", "boleto"].includes(x.k) || x.n);
 
   const byProduct = groupCount(sales, (s) => s.product_name || "Sem nome");
+
+  // separação entre venda avulsa, 1ª cobrança de assinatura e renovação
+  const semTipo = applyFilters({ ...f, tipo: undefined }, all.sales, all.spend, entities).sales;
+  const porTipo = ["venda", "assinatura", "renovacao"].map((k) => {
+    const ap = semTipo.filter((s) => (s.tipo || "venda") === k && s.status === "approved");
+    return { k, label: TIPO_LABEL[k], n: ap.length, valor: ap.reduce((a, s) => a + (Number(s.amount) || 0), 0) };
+  });
+  const totalTipos = porTipo.reduce((a, x) => a + x.valor, 0);
+  const recorrente = porTipo.filter((x) => x.k !== "venda").reduce((a, x) => a + x.valor, 0);
   const byMethod = groupCount(sales, (s) => METHOD_LABEL[s.payment_method] || "Não informado");
   const bySource = groupCount(sales, (s) => s.utm_source || "Sem rastreio");
   const days: string[] = [];
@@ -85,7 +94,8 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
           { key: "account", label: "Conta de anúncio", options: opts.accounts.map((a) => ({ value: a, label: a.replace("act_", "") })) },
           { key: "source", label: "Fonte de tráfego", options: [...opts.sources.map((s) => ({ value: s, label: s })), { value: "__none", label: "Sem rastreio" }] },
           { key: "platform", label: "Plataforma", options: opts.platforms.map((p) => ({ value: p, label: p === "kashpay" ? "KashPay" : p === "stripe" ? "Stripe" : p })) },
-          { key: "product", label: "Produto", options: products }
+          { key: "product", label: "Produto", options: products },
+          { key: "tipo", label: "Tipo de venda", options: TIPOS }
         ]}
         more={[{ key: "campaign", label: "Campanha", options: entities.filter((e) => e.level === "campaign").map((e) => ({ value: e.id, label: e.name })) }]}
       />
@@ -101,6 +111,21 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
         <div className="card span2 row2">
           <h2>Vendas por produto <span className="info" title="Vendas aprovadas no período">ⓘ</span></h2>
           {byProduct.length ? <HBars rows={byProduct} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}
+        </div>
+        <div className="card span2">
+          <h2>Vendas e assinaturas <span className="info" title="Vendas aprovadas no período, separadas por tipo. Não é afetado pelo filtro de tipo.">ⓘ</span></h2>
+          <div className="list">
+            {porTipo.map((x) => (
+              <div key={x.k} className="row-line">
+                <div><b>{x.label}</b><div className="note">{x.n} venda{x.n === 1 ? "" : "s"}{totalTipos ? ` · ${fmt(x.valor / totalTipos, "pct", cur)} do faturamento` : ""}</div></div>
+                <b>{m(x.valor, "money")}</b>
+              </div>
+            ))}
+            <div className="row-line">
+              <div><b>Receita recorrente</b><div className="note">assinaturas + renovações</div></div>
+              <b>{m(recorrente, "money")}</b>
+            </div>
+          </div>
         </div>
         <Tile label="Vendas pendentes" value={m(t.pending_amount, "money")} sub={`${t.pending} vendas`} tone="warn" />
         <Tile label="ROI" value={t.spend ? m(t.roi, "pct") : "0,0%"} tone={tone(t.roi)} tip="Lucro ÷ gasto" />

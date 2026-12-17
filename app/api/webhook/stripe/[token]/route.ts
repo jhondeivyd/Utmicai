@@ -40,10 +40,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ token: str
       case "checkout.session.async_payment_failed": {
         const status = evt.type.endsWith("failed") ? "canceled"
           : (o.payment_status === "paid" || o.payment_status === "no_payment_required") ? "approved" : "pending";
+        const subId = (typeof o.subscription === "string" ? o.subscription : o.subscription?.id) || null;
+        const assina = o.mode === "subscription" || !!subId;
         const sale: NormalizedSale = {
-          external_id: o.payment_intent || o.subscription || o.id,
+          // 1ª cobrança de assinatura: mesma chave do evento invoice.paid, para não duplicar
+          external_id: assina && subId ? `sub_${subId}_1` : (o.payment_intent || o.id),
           payment_ref: o.payment_intent || null,
           status,
+          tipo: assina ? "assinatura" : "venda",
+          subscription_id: subId,
           amount: amt(o.amount_total || 0, o.currency),
           currency: (o.currency || "").toUpperCase(),
           product_name: o.metadata?.product_name || null,
@@ -61,7 +66,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ token: str
         // Pagamentos feitos via Checkout Session já entram pelo evento checkout.session.completed.
         if (!findClickId(o.metadata || {})) { result = "ignorado: sem utmcai_cid no metadata"; break; }
         const sale: NormalizedSale = {
-          external_id: o.id, payment_ref: o.id, status: "approved",
+          external_id: o.id, payment_ref: o.id, status: "approved", tipo: "venda",
           amount: amt(o.amount_received || o.amount || 0, o.currency),
           currency: (o.currency || "").toUpperCase(),
           product_name: o.metadata?.product_name || o.description || null,
@@ -70,6 +75,32 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ token: str
         };
         const r = await ingestSale(ws, "stripe", sale, o);
         result = `ok: ${r.status}${r.tracked ? " · rastreada" : " · sem UTM"}`;
+        break;
+      }
+      case "invoice.paid":
+      case "invoice.payment_failed": {
+        // Cobranças de assinatura. A 1ª vem com billing_reason "subscription_create";
+        // as seguintes são renovações. Vendas avulsas não passam por aqui.
+        const sub = (typeof o.subscription === "string" ? o.subscription : o.subscription?.id)
+          || o.parent?.subscription_details?.subscription || null;
+        if (!sub) { result = "ignorado: fatura sem assinatura"; break; }
+        const primeira = String(o.billing_reason || "") === "subscription_create";
+        const meta = { ...(o.subscription_details?.metadata || {}), ...(o.parent?.subscription_details?.metadata || {}), ...(o.metadata || {}) };
+        const sale: NormalizedSale = {
+          external_id: primeira ? `sub_${sub}_1` : o.id,
+          payment_ref: (typeof o.payment_intent === "string" ? o.payment_intent : o.payment_intent?.id) || null,
+          status: evt.type === "invoice.paid" ? "approved" : "canceled",
+          amount: amt(o.amount_paid ?? o.amount_due ?? 0, o.currency),
+          currency: (o.currency || "").toUpperCase(),
+          product_name: o.lines?.data?.[0]?.description || meta.product_name || null,
+          customer_email: (o.customer_email || "").toLowerCase() || null,
+          customer_name: o.customer_name || null,
+          payment_method: "card",
+          tipo: primeira ? "assinatura" : "renovacao",
+          subscription_id: sub
+        };
+        const r = await ingestSale(ws, "stripe", sale, { ...o, metadata: meta });
+        result = `ok: ${r.status} · ${sale.tipo}${r.tracked ? " · rastreada" : " · sem UTM"}`;
         break;
       }
       case "charge.refunded": {

@@ -212,3 +212,8 @@ details summary{cursor:pointer}
 .filterbar.loading{opacity:.55;pointer-events:none;transition:opacity .12s}
 .input:disabled{opacity:.6}
 @media (max-width:900px){.skel-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* linha de resumo (ex.: vendas vs assinaturas) */
+.row-line{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel3)}
+.row-line b{font-size:15px}

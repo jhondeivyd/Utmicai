@@ -1,9 +1,9 @@
 // Filtros partilhados (Resumo, Meta, Relatórios)
-export type Filters = { account?: string; product?: string; source?: string; platform?: string; campaign?: string };
+export type Filters = { account?: string; product?: string; source?: string; platform?: string; campaign?: string; tipo?: string };
 
 export function readFilters(sp: Record<string, string | undefined>): Filters {
   const f: Filters = {};
-  for (const k of ["account", "product", "source", "platform", "campaign"] as const) if (sp[k]) f[k] = sp[k];
+  for (const k of ["account", "product", "source", "platform", "campaign", "tipo"] as const) if (sp[k]) f[k] = sp[k];
   return f;
 }
 
@@ -20,6 +20,7 @@ export function applyFilters(f: Filters, sales: any[], spend: any[], entities: a
   }
   if (f.campaign) { G = G.filter((x) => x.campaign_id === f.campaign); S = S.filter((x) => x.campaign_id === f.campaign); }
   if (f.product) S = S.filter((x) => (x.product_name || "Sem nome") === f.product);
+  if (f.tipo) S = S.filter((x) => (x.tipo || "venda") === f.tipo);
   if (f.platform) S = S.filter((x) => x.provider === f.platform);
   if (f.source) {
     S = S.filter((x) => (f.source === "__none" ? !x.utm_source : x.utm_source === f.source));
@@ -37,5 +38,14 @@ export function filterOptions(sales: any[], entities: any[], ws: any) {
   const platforms = [...new Set(sales.map((s) => s.provider).filter(Boolean))].sort();
   return { accounts, products, sources, platforms };
 }
+
+export const TIPO_LABEL: Record<string, string> = {
+  venda: "Venda avulsa", assinatura: "Assinatura (1ª cobrança)", renovacao: "Renovação de assinatura"
+};
+export const TIPOS = [
+  { value: "venda", label: TIPO_LABEL.venda },
+  { value: "assinatura", label: TIPO_LABEL.assinatura },
+  { value: "renovacao", label: TIPO_LABEL.renovacao }
+];
 
 export const METHOD_LABEL: Record<string, string> = { card: "Cartão", pix: "Pix", boleto: "Boleto", mbway: "MB WAY", paypal: "PayPal", outro: "Outro" };

@@ -64,6 +64,23 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
     : {};
   if (!utms.utm_source && !utms.utm_campaign) utms = findUtms(rawPayload); // fallback: UTMs no próprio payload
 
+  // Renovação: já houve uma cobrança anterior desta mesma assinatura.
+  // E, se esta cobrança vier sem rastreio, herda as UTMs da primeira (a Stripe não as repete).
+  let tipo = sale.tipo || "venda";
+  if (sale.subscription_id) {
+    const { data: antes } = await db.from("sales")
+      .select("external_id,utm_source,utm_medium,utm_campaign,utm_content,utm_term,click_id")
+      .eq("workspace_id", ws.id).eq("subscription_id", sale.subscription_id)
+      .neq("external_id", sale.external_id).order("created_at").limit(1);
+    const primeira = antes?.[0];
+    if (primeira && tipo === "assinatura") tipo = "renovacao";
+    if (primeira && !utms.utm_source && !utms.utm_campaign) {
+      utms = { utm_source: primeira.utm_source, utm_medium: primeira.utm_medium, utm_campaign: primeira.utm_campaign,
+               utm_content: primeira.utm_content, utm_term: primeira.utm_term };
+      if (!click && primeira.click_id) click = { id: primeira.click_id } as any;
+    }
+  }
+
   // 1b. a venda pertence a este dashboard? (filtro de UTM)
   ws = await dashboardCerto(ws, utms);
 
@@ -81,7 +98,7 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
     payment_ref: sale.payment_ref, amount: sale.amount || null, currency: sale.currency || ws.currency,
     product_name: sale.product_name, customer_email: sale.customer_email, customer_name: sale.customer_name,
     customer_phone: sale.customer_phone, customer_ip: sale.customer_ip, payment_method: sale.payment_method,
-    net_amount: sale.net_amount ?? null,
+    net_amount: sale.net_amount ?? null, tipo, subscription_id: sale.subscription_id ?? null,
     click_id: click?.id || null, ...utms, ...(utms.utm_source || utms.utm_campaign ? utmToAd(utms) : {})
   };
   for (const [k, v] of Object.entries(fields)) {

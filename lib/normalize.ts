@@ -16,6 +16,8 @@ export type NormalizedSale = {
   approved_at?: string | null;
   payment_method?: string | null;
   net_amount?: number | null;
+  tipo?: "venda" | "assinatura" | "renovacao";
+  subscription_id?: string | null;
 };
 
 export type Utms = {
@@ -219,6 +221,17 @@ export function normalizeKashpay(payload: any): NormalizedSale | null {
     customer_name: str(d.customer?.name),
     customer_phone: str(d.customer?.phone),
     customer_ip: str(d.customer?.ip ?? d.ip),
-    payment_method: normalizeMethod(d.payment_method ?? d.payment_details?.card_brand)
+    payment_method: normalizeMethod(d.payment_method ?? d.payment_details?.card_brand),
+    tipo: tipoKashpay(evento, d),
+    subscription_id: str(d.subscription?.id)
   };
+}
+
+// venda avulsa, 1ª cobrança da assinatura, ou renovação.
+// Quando não dá para saber pelo evento, quem decide é o histórico da assinatura (ver ingest).
+function tipoKashpay(evento: string, d: any): "venda" | "assinatura" | "renovacao" {
+  if (/renew|renov/i.test(evento)) return "renovacao";
+  if (d?.parent_order_id) return "renovacao";
+  if (!d?.subscription && !/subscription/i.test(evento)) return "venda";
+  return "assinatura";
 }
