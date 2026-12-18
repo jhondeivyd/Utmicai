@@ -23,7 +23,7 @@ export default function FilterBar({ base, values, filters, keep = {}, more = [] 
     start(() => router.push(`${base}?${q.toString()}`));
   };
   const Sel = (f: FilterDef) => (
-    <label key={f.key} className="fb-item">{f.label}
+    <label key={f.key} className="fb-item"><span className="fb-lab">{f.label}</span>
       <select className="input" value={values[f.key] || ""} onChange={(e) => go({ [f.key]: e.target.value })}>
         <option value="">Qualquer</option>
         {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -33,14 +33,14 @@ export default function FilterBar({ base, values, filters, keep = {}, more = [] 
   return (
     <div className={"filterbar" + (pending ? " loading" : "")}>
       <div className="fb-row">
-        <label className="fb-item fb-wide">Período de visualização
+        <label className="fb-item fb-wide"><span className="fb-lab">Período de visualização</span>
           <select className="input" value={values.p || "today"} onChange={(e) => e.target.value === "custom" ? go({ p: "custom", from: cf || new Date().toISOString().slice(0, 10), to: ct || new Date().toISOString().slice(0, 10) }) : go({ p: e.target.value })}>
             {PERIODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </label>
         {values.p === "custom" && (
           <div className="fb-item fb-dates">
-            <span>De / até</span>
+            <span className="fb-lab">De / até</span>
             <div className="inline">
               <input className="input" type="date" value={cf} onChange={(e) => setCf(e.target.value)} />
               <input className="input" type="date" value={ct} onChange={(e) => setCt(e.target.value)} />

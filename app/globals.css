@@ -243,13 +243,19 @@ button[aria-busy="true"]{cursor:progress;opacity:.75}
   .appbar-t{font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .appbar-quem{display:none}
 
-  h1{font-size:21px}
-  .top{flex-wrap:wrap;gap:8px}
+  h1{font-size:26px;letter-spacing:-.5px}
+  .top{flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .top .btn{min-height:44px;padding:0 20px;font-size:15px;font-weight:700}
 
-  /* filtros: um por linha, fáceis de tocar */
-  .fb-row{grid-template-columns:1fr;gap:10px}
-  .fb-item{min-width:0}
-  .input,select.input{min-height:44px;font-size:15px}
+  /* filtros: dois por linha, etiquetas grandes */
+  .filterbar{padding:0;background:none;border:0;border-radius:0;border-top:1px solid var(--line);padding-top:16px;margin-bottom:18px}
+  .fb-row{grid-template-columns:1fr 1fr;gap:18px 12px}
+  .fb-item{min-width:0;gap:8px;font-size:14.5px;font-weight:700;color:var(--text)}
+  .fb-lab{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb-wide{min-width:0}
+  .fb-dates{grid-column:1/-1}
+  .fb-more{justify-items:start;margin-top:14px}
+  .input,select.input{min-height:48px;font-size:15px;border-radius:12px;border-color:#39404e}
 
   /* quadrados grandes e legíveis, como na app da Utmify */
   .tile-grid{grid-template-columns:1fr;gap:10px}
@@ -291,3 +297,16 @@ button[aria-busy="true"]{cursor:progress;opacity:.75}
 .gaveta-lista>a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:var(--text);text-decoration:none;font-size:14.5px}
 .gaveta-lista>a.on{background:var(--panel3);color:#fff}
 .gaveta-sair{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+
+/* pergunta dos avisos, quando o app é aberto pelo ícone do ecrã principal */
+.aviso-fundo{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.aviso{width:100%;max-width:440px;background:var(--panel);border-top:1px solid var(--line);
+  border-top-left-radius:20px;border-top-right-radius:20px;text-align:center;
+  padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:sobe .2s ease-out}
+.aviso-ico{font-size:34px;line-height:1}
+.aviso-erro{color:#ff6b81;margin-bottom:12px}
+.aviso h3{margin:10px 0 6px;font-size:19px}
+.aviso p{margin:0 0 16px;color:var(--mut);font-size:14.5px;line-height:1.45}
+.aviso .btn{width:100%;min-height:50px;font-size:15.5px;font-weight:700}
+.aviso .aviso-sim{margin-bottom:8px}
+@media(min-width:640px){.aviso-fundo{align-items:center}.aviso{border-radius:20px;border:1px solid var(--line)}}
