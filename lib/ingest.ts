@@ -1,8 +1,18 @@
 import { admin } from "./supabase/admin";
 import { NormalizedSale, Utms, findClickId, findUtms, utmToAd } from "./normalize";
-import { saleMessage, sendCapiPurchase, sendTelegram, notifyOf, money } from "./integrations";
+import { sendCapiPurchase, notifyOf, money } from "./integrations";
 import { avisarVenda } from "./push";
 import { costsFrom, totals } from "./metrics";
+
+// corpo do aviso, conforme as opções escolhidas em Notificações
+function corpoDoAviso(ws: any, sale: any, liquido: number) {
+  const n = notifyOf(ws);
+  const val = n.value === "comissao" ? liquido : Number(sale.amount) || 0;
+  const partes = [`${n.value === "comissao" ? "Comissão" : "Valor"}: ${money(val, sale.currency || ws.currency)}`];
+  if (n.product && sale.product_name) partes.push(sale.product_name);
+  if (n.campaign) partes.push(String(sale.campaign_name || sale.utm_campaign || "sem rastreio").split("|")[0].trim());
+  return partes.join(" · ");
+}
 
 // valor líquido da venda (depois de imposto e taxas), para a notificação
 async function netOf(ws: any, sale: any) {
@@ -134,22 +144,19 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
       await db.from("sales").update(err ? { capi_error: err } : { capi_sent_at: new Date().toISOString(), capi_error: null })
         .eq("id", saved.id);
     }
-    if (!saved.notified_at && notifyOf(ws).approved) {
+    const n = notifyOf(ws);
+    if (!saved.notified_at && n.approved) {
       const liquido = await netOf(ws, saved);
       const assina = !!saved.subscription_id || tipo !== "venda";
-      const rotulo = assina
-        ? `Assinatura${parcela ? ` · ${parcela}ª cobrança` : ""} · ${ws.name}`
-        : `Venda aprovada! ${ws.name}`;
-      await avisarVenda(ws, rotulo,
-        `${notifyOf(ws).value === "comissao" ? "Comissão" : "Valor"}: ${money(notifyOf(ws).value === "comissao" ? liquido : Number(saved.amount) || 0, ws.currency)}${saved.product_name ? ` · ${saved.product_name}` : ""}`
-      ).catch(() => {});
+      const titulo = assina
+        ? `🔁 Assinatura${parcela ? ` · ${parcela}ª cobrança` : ""}${n.dashname ? ` · ${ws.name}` : ""}`
+        : `💰 Venda aprovada!${n.dashname ? ` · ${ws.name}` : ""}`;
+      await avisarVenda(ws, titulo, corpoDoAviso(ws, saved, liquido)).catch(() => {});
+      await db.from("sales").update({ notified_at: new Date().toISOString() }).eq("id", saved.id);
     }
-    if (!saved.notified_at && ws.telegram_bot_token && ws.telegram_chat_id && notifyOf(ws).approved) {
-      const err = await sendTelegram(ws, saleMessage(ws, saved, await netOf(ws, saved)));
-      if (!err) await db.from("sales").update({ notified_at: new Date().toISOString() }).eq("id", saved.id);
-    }
-  } else if (saved.status === "pending" && !existing && ws.telegram_bot_token && ws.telegram_chat_id && notifyOf(ws).pending) {
-    await sendTelegram(ws, saleMessage(ws, saved, await netOf(ws, saved)));
+  } else if (saved.status === "pending" && !existing && notifyOf(ws).pending) {
+    await avisarVenda(ws, `⏳ Venda pendente${notifyOf(ws).dashname ? ` · ${ws.name}` : ""}`,
+      corpoDoAviso(ws, saved, await netOf(ws, saved))).catch(() => {});
   }
   return { id: saved.id, status: saved.status, tracked: !!(saved.utm_source || saved.utm_campaign), click: !!click };
 }

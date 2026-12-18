@@ -68,8 +68,22 @@ export async function avisarUsuarios(ids: string[], titulo: string, texto: strin
 }
 
 // Avisa quem tem acesso a este dashboard: o dono mais os colaboradores.
-export async function avisarVenda(ws: any, titulo: string, texto: string) {
+export async function avisarDashboard(ws: any, titulo: string, texto: string, tag?: string) {
   const { data: membros } = await admin().from("members").select("user_id").eq("workspace_id", ws.id);
   const ids = [ws.created_by, ...(membros || []).map((m: any) => m.user_id)];
-  return avisarUsuarios(ids, titulo, texto, "venda-" + ws.id);
+  return avisarUsuarios(ids, titulo, texto, tag || "utmcai-" + ws.id);
+}
+
+export async function avisarVenda(ws: any, titulo: string, texto: string) {
+  return avisarDashboard(ws, titulo, texto, "venda-" + ws.id);
+}
+
+// O resumo é montado em HTML (vinha do Telegram); no celular vai em texto simples
+export function textoDoResumo(html: string) {
+  const limpo = String(html || "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    .trim();
+  const linhas = limpo.split("\n").filter(Boolean);
+  return { titulo: linhas[0] || "UtmCai", texto: linhas.slice(1).join(" · ") };
 }

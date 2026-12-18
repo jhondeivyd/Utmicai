@@ -8,7 +8,7 @@ import CopyBox from "@/components/CopyBox";
 import UtmBuilder from "@/components/UtmBuilder";
 import Icon from "@/components/Icon";
 import ConfirmButton from "@/components/ConfirmButton";
-import { saveSettings, testTelegram, testCapi, testMeta, rotateToken, saveAccounts, disconnectMeta, createConnectLink } from "./actions";
+import { saveSettings, testCapi, testMeta, rotateToken, saveAccounts, disconnectMeta, createConnectLink } from "./actions";
 import { appCreds, listAdAccounts } from "@/lib/metaoauth";
 import SaveButton from "@/components/SaveButton";
 
@@ -224,7 +224,6 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
             <div className="int-row"><div><b>Script nas páginas</b><div className="note">Abra a sua página com ?utm_debug=1 — deve aparecer um aviso do UtmCai. Os cliques aparecem ao lado.</div></div></div>
             <form action={testMeta} className="int-row">{H}<input type="hidden" name="days" value="30" /><div><b>Meta Ads</b><div className="note">Puxa o gasto e as campanhas dos últimos 30 dias.</div></div><button className="btn btn-ghost btn-sm">Testar</button></form>
             <form action={testCapi} className="int-row">{H}<div><b>Pixel / CAPI</b><div className="note">Envia um Purchase de teste (precisa do Test Event Code).</div></div><button className="btn btn-ghost btn-sm">Testar</button></form>
-            <form action={testTelegram} className="int-row">{H}<div><b>Telegram</b><div className="note">Envia uma mensagem de teste para o seu chat.</div></div><button className="btn btn-ghost btn-sm">Testar</button></form>
           </div>
           <div className="card">
             <h2>Últimos cliques registados pelo script</h2>

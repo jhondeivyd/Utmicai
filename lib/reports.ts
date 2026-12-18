@@ -1,9 +1,10 @@
-// Relatórios agendados no Telegram (08h, 12h, 18h, 23h no fuso do dashboard)
+// Resumos agendados no celular (08h, 12h, 18h, 23h no fuso do dashboard)
 import { admin } from "./supabase/admin";
 import { loadPeriod, loadExtraCosts } from "./data";
 import { totals, fmt } from "./metrics";
 import { resolveRange } from "./dates";
-import { sendTelegram, notifyOf } from "./integrations";
+import { notifyOf } from "./integrations";
+import { avisarDashboard, textoDoResumo } from "./push";
 
 const esc = (s: string) => s.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]!));
 
@@ -53,9 +54,10 @@ export async function runReports() {
     const key = `${day}-${hour}`;
     if ((ws.report_last || {})[key]) continue;
     try {
-      const err = await sendTelegram(ws, await buildReport(ws, n.style, hour));
-      if (!err) await db.from("workspaces").update({ report_last: { [key]: true } }).eq("id", ws.id);
-      out.push({ ws: ws.name, hour, ok: !err, err });
+      const { titulo, texto } = textoDoResumo(await buildReport(ws, n.style, hour));
+      const enviados = await avisarDashboard(ws, titulo, texto, "resumo-" + ws.id);
+      await db.from("workspaces").update({ report_last: { [key]: true } }).eq("id", ws.id);
+      out.push({ ws: ws.name, hour, ok: true, enviados });
     } catch (e: any) { out.push({ ws: ws.name, error: e?.message }); }
   }
   return out;
