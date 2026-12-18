@@ -8,7 +8,8 @@ import { readFilters, applyFilters, filterOptions, METHOD_LABEL, TIPO_LABEL, TIP
 import FilterBar from "@/components/FilterBar";
 import SaveButton from "@/components/SaveButton";
 import { DailyChart, HourChart, HBars, Funnel } from "@/components/Charts";
-import { syncNow } from "./actions";
+import { syncNow, salvarLayout } from "./actions";
+import PainelEditavel, { type Bloco } from "@/components/PainelEditavel";
 
 function Tile({ label, value, sub, tone = "", tip, hero, className = "" }: { label: string; value: string; sub?: string; tone?: string; tip?: string; hero?: boolean; className?: string }) {
   return (
@@ -77,6 +78,102 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
   const values: Record<string, string> = { p: r.p, from: r.from, to: r.to, ...(f as any) };
   const products = opts.products.map((v) => ({ value: v, label: v }));
 
+
+  const blocos: Bloco[] = [
+    { key: "faturamento", label: gross ? "Faturamento total" : "Faturamento líquido", node: gross
+      ? <Tile hero label="Faturamento total" value={m(t.revenue, "money")} sub={`Líquido ${m(t.net, "money")}`} tip="Valor bruto pago pelos clientes nas vendas aprovadas" />
+      : <Tile hero label="Faturamento líquido" value={m(t.net, "money")} sub={`Bruto ${m(t.revenue, "money")}`} tip="Faturamento das vendas aprovadas menos impostos e taxas" /> },
+    { key: "gasto", label: "Gastos com anúncios", node: <Tile label="Gastos com anúncios" value={m(t.spend, "money")} /> },
+    { key: "roas", label: "ROAS", node: <Tile label="ROAS" value={t.spend ? m(t.roas, "x") : "0,00"} tone={t.spend ? (t.roas >= 1 ? "pos" : "neg") : ""} tip="Faturamento ÷ gasto" /> },
+    { key: "lucro", label: "Lucro", node: <Tile label="Lucro" value={m(t.profit, "money")} tone={tone(t.profit)} tip="Faturamento líquido − gasto − custos de produto − despesas adicionais" /> },
+    { key: "produtos", label: "Vendas por produto", span: true, alto: true, node: (
+      <div className="card" style={{ height: "100%" }}>
+        <h2>Vendas por produto <span className="info" title="Vendas aprovadas no período">ⓘ</span></h2>
+        {byProduct.length ? <HBars rows={byProduct} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}
+      </div>) },
+    { key: "tipos", label: "Vendas e assinaturas", span: true, node: (
+      <div className="card">
+        <h2>Vendas e assinaturas <span className="info" title="Vendas aprovadas no período, separadas por tipo. Não é afetado pelo filtro de tipo.">ⓘ</span></h2>
+        <div className="list">
+          {porTipo.map((x) => (
+            <div key={x.k} className="row-line">
+              <div><b>{x.label}</b><div className="note">{x.n} venda{x.n === 1 ? "" : "s"}{totalTipos ? ` · ${fmt(x.valor / totalTipos, "pct", cur)} do faturamento` : ""}</div></div>
+              <b>{m(x.valor, "money")}</b>
+            </div>
+          ))}
+          <div className="row-line">
+            <div><b>Receita recorrente</b><div className="note">assinaturas + renovações</div></div>
+            <b>{m(recorrente, "money")}</b>
+          </div>
+        </div>
+      </div>) },
+    { key: "pendentes", label: "Vendas pendentes", node: <Tile label="Vendas pendentes" value={m(t.pending_amount, "money")} sub={`${t.pending} vendas`} tone="warn" /> },
+    { key: "roi", label: "ROI", node: <Tile label="ROI" value={t.spend ? m(t.roi, "pct") : "0,0%"} tone={tone(t.roi)} tip="Lucro ÷ gasto" /> },
+    { key: "reembolsadas", label: "Vendas reembolsadas", node: <Tile label="Vendas reembolsadas" value={m(t.refund_amount, "money")} sub={`${t.refunds + t.chargebacks} vendas`} tone={t.refunds ? "neg" : ""} /> },
+    { key: "taxas", label: "Taxas", node: <Tile label="Taxas" value={m(t.taxes + t.fees, "money")} sub="impostos + checkout" /> },
+    { key: "margem", label: "Margem", node: <Tile label="Margem" value={t.revenue ? m(t.margin, "pct") : "N/A"} tone={tone(t.margin)} tip="Lucro ÷ faturamento" /> },
+    { key: "despesas", label: "Despesas adicionais", node: <Tile label="Despesas adicionais" value={m(extra + t.product_costs + t.fixed_costs, "money")} sub={extra ? `custos de produto ${m(t.product_costs + t.fixed_costs, "money")}` : "custos de produto e despesas"} tip="Custos de produto + despesas registadas em Despesas (as mensais são divididas pelos dias)" /> },
+    { key: "reembolso", label: "Reembolso", node: <Tile label="Reembolso" value={m(pct(t.refunds, closed), "pct")} tone={t.refunds ? "neg" : ""} tip="Vendas reembolsadas ÷ vendas concluídas" /> },
+    { key: "chargeback", label: "Chargeback", node: <Tile label="Chargeback" value={m(pct(t.chargebacks, closed), "pct")} tone={t.chargebacks ? "neg" : ""} /> },
+    { key: "aprovacao", label: "Taxa de aprovação", node: (
+      <div className="card">
+        <h2>Taxa de aprovação</h2>
+        {approval.map((a) => (
+          <div className="ring" key={a.k}><span>{a.label}</span><span className="mut">{a.n || ""}</span><b>{a.rate === null ? "N/A" : m(a.rate, "pct")}</b></div>
+        ))}
+      </div>) },
+    { key: "vendas", label: "Vendas", node: <Tile label="Vendas" value={m(t.sales, "int")} sub={`${t.customers.size} clientes`} /> },
+    { key: "cpa", label: "CPA", node: <Tile label="CPA" value={t.sales ? m(t.cpa, "money") : "N/A"} /> },
+    { key: "ticket", label: "Ticket médio", node: <Tile label="Ticket médio" value={t.sales ? m(t.ticket, "money") : "N/A"} sub={t.sales ? `ARPU ${m(t.arpu, "money")}` : undefined} /> },
+    { key: "pagamento", label: "Vendas por pagamento", span: true, node: (
+      <div className="card"><h2>Vendas por pagamento</h2>
+        {byMethod.length ? <HBars rows={byMethod} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}</div>) },
+    { key: "fonte", label: "Vendas por fonte", span: true, node: (
+      <div className="card"><h2>Vendas por fonte</h2>
+        {bySource.length ? <HBars rows={bySource} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}</div>) },
+    { key: "rastreadas", label: "Vendas rastreadas", node: <Tile label="Vendas rastreadas" value={approved.length ? `${Math.round((100 * tracked) / approved.length)}%` : "N/A"} tone={approved.length && tracked / approved.length < 0.8 ? "warn" : ""} sub="com UTM" /> },
+    { key: "checkouts", label: "Checkouts iniciados", node: <Tile label="Checkouts iniciados" value={m(t.ic, "int")} sub={t.ic ? `${m(t.cost_ic, "money")} por checkout` : undefined} /> },
+    { key: "cpmctr", label: "CPM / CTR", node: <Tile label="CPM / CTR" value={m(t.cpm, "money")} sub={`CTR ${m(t.ctr, "pct")} · CPC ${m(t.cpc, "money")}`} /> },
+    { key: "pixel", label: "Compras (Pixel)", node: <Tile label="Compras (Pixel)" value={m(t.meta_purchases, "int")} sub="o que o Meta reportou" /> },
+    { key: "grafico", label: "Faturamento x Gasto", span: true, node: (
+      <div className="card">
+        <div className="top" style={{ marginBottom: 8 }}><h2 style={{ margin: 0 }}>Faturamento x Gasto</h2>
+          <div className="legend"><span><i style={{ background: "#7c5cff" }} />Faturamento</span><span><i style={{ background: "#ff6b81" }} />Gasto</span></div></div>
+        <DailyChart data={daily} currency={cur} />
+      </div>) },
+    { key: "funil", label: "Funil", span: true, node: (
+      <div className="card">
+        <h2>Funil</h2>
+        <Funnel steps={[
+          { label: "Impressões", value: t.impressions }, { label: "Cliques no link", value: t.link_clicks },
+          { label: "Visualizações da página", value: t.lpv }, { label: "Checkouts iniciados", value: t.ic }, { label: "Vendas", value: t.sales }
+        ]} />
+      </div>) },
+    { key: "hora", label: "Vendas por hora", span: true, node: (
+      <div className="card"><h2>Vendas por hora</h2><HourChart data={hours} /></div>) },
+    { key: "posicionamento", label: "Vendas por posicionamento", span: true, node: (
+      <div className="card"><h2>Vendas por posicionamento</h2><HBars rows={placements} currency={cur} /></div>) },
+    { key: "campanhas", label: "Campanhas com mais lucro", span: true, node: (
+      <div className="card" style={{ padding: 0 }}>
+        <div className="top" style={{ padding: "16px 18px 0" }}><h2 style={{ margin: 0 }}>Campanhas com mais lucro</h2><Link className="btn btn-ghost btn-sm" href={`/campanhas?p=${r.p}&from=${r.from}&to=${r.to}`}>Ver todas</Link></div>
+        <div className="tbl" style={{ marginTop: 12 }}>
+          <table>
+            <thead><tr><th>Campanha</th><th className="n">Gasto</th><th className="n">Vendas</th><th className="n">Faturamento</th><th className="n">Lucro</th><th className="n">ROAS</th><th className="n">CPA</th></tr></thead>
+            <tbody>
+              {!top.length && <tr><td colSpan={7} className="empty">Sem dados no período.</td></tr>}
+              {top.map((x) => (
+                <tr key={x.key}>
+                  <td className="name">{x.status && <span className={"badge b-" + x.status} style={{ marginRight: 8 }}>{x.status === "ACTIVE" ? "Ativa" : "Pausada"}</span>}{x.name}</td>
+                  <td className="n">{m(x.spend, "money")}</td><td className="n">{x.sales}</td><td className="n">{m(x.revenue, "money")}</td>
+                  <td className={"n " + tone(x.profit)}>{m(x.profit, "money")}</td><td className="n">{x.spend ? m(x.roas, "x") : "—"}</td><td className="n">{x.sales ? m(x.cpa, "money") : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>) }
+  ];
+
   return (
     <>
       <div className="top">
@@ -101,106 +198,12 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
         more={[{ key: "campaign", label: "Campanha", options: entities.filter((e) => e.level === "campaign").map((e) => ({ value: e.id, label: e.name })) }]}
       />
 
-      <div className="tile-grid">
-        {gross
-          ? <Tile hero label="Faturamento total" value={m(t.revenue, "money")} sub={`Líquido ${m(t.net, "money")}`} tip="Valor bruto pago pelos clientes nas vendas aprovadas" />
-          : <Tile hero label="Faturamento líquido" value={m(t.net, "money")} sub={`Bruto ${m(t.revenue, "money")}`} tip="Faturamento das vendas aprovadas menos impostos e taxas" />}
-        <Tile label="Gastos com anúncios" value={m(t.spend, "money")} />
-        <Tile label="ROAS" value={t.spend ? m(t.roas, "x") : "0,00"} tone={t.spend ? (t.roas >= 1 ? "pos" : "neg") : ""} tip="Faturamento ÷ gasto" />
-        <Tile label="Lucro" value={m(t.profit, "money")} tone={tone(t.profit)} tip="Faturamento líquido − gasto − custos de produto − despesas adicionais" />
-
-        <div className="card span2 row2">
-          <h2>Vendas por produto <span className="info" title="Vendas aprovadas no período">ⓘ</span></h2>
-          {byProduct.length ? <HBars rows={byProduct} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}
-        </div>
-        <div className="card span2">
-          <h2>Vendas e assinaturas <span className="info" title="Vendas aprovadas no período, separadas por tipo. Não é afetado pelo filtro de tipo.">ⓘ</span></h2>
-          <div className="list">
-            {porTipo.map((x) => (
-              <div key={x.k} className="row-line">
-                <div><b>{x.label}</b><div className="note">{x.n} venda{x.n === 1 ? "" : "s"}{totalTipos ? ` · ${fmt(x.valor / totalTipos, "pct", cur)} do faturamento` : ""}</div></div>
-                <b>{m(x.valor, "money")}</b>
-              </div>
-            ))}
-            <div className="row-line">
-              <div><b>Receita recorrente</b><div className="note">assinaturas + renovações</div></div>
-              <b>{m(recorrente, "money")}</b>
-            </div>
-          </div>
-        </div>
-        <Tile label="Vendas pendentes" value={m(t.pending_amount, "money")} sub={`${t.pending} vendas`} tone="warn" />
-        <Tile label="ROI" value={t.spend ? m(t.roi, "pct") : "0,0%"} tone={tone(t.roi)} tip="Lucro ÷ gasto" />
-        <Tile label="Vendas reembolsadas" value={m(t.refund_amount, "money")} sub={`${t.refunds + t.chargebacks} vendas`} tone={t.refunds ? "neg" : ""} />
-        <Tile label="Taxas" value={m(t.taxes + t.fees, "money")} sub="impostos + checkout" />
-
-        <Tile label="Margem" value={t.revenue ? m(t.margin, "pct") : "N/A"} tone={tone(t.margin)} tip="Lucro ÷ faturamento" />
-        <Tile label="Despesas adicionais" value={m(extra + t.product_costs + t.fixed_costs, "money")} sub={extra ? `custos de produto ${m(t.product_costs + t.fixed_costs, "money")}` : "custos de produto e despesas"} tip="Custos de produto + despesas registadas em Despesas (as mensais são divididas pelos dias)" />
-        <Tile label="Reembolso" value={m(pct(t.refunds, closed), "pct")} tone={t.refunds ? "neg" : ""} tip="Vendas reembolsadas ÷ vendas concluídas" />
-        <Tile label="Chargeback" value={m(pct(t.chargebacks, closed), "pct")} tone={t.chargebacks ? "neg" : ""} />
-
-        <div className="card">
-          <h2>Taxa de aprovação</h2>
-          {approval.map((a) => (
-            <div className="ring" key={a.k}><span>{a.label}</span><span className="mut">{a.n || ""}</span><b>{a.rate === null ? "N/A" : m(a.rate, "pct")}</b></div>
-          ))}
-        </div>
-        <Tile label="Vendas" value={m(t.sales, "int")} sub={`${t.customers.size} clientes`} />
-        <Tile label="CPA" value={t.sales ? m(t.cpa, "money") : "N/A"} />
-        <Tile label="Ticket médio" value={t.sales ? m(t.ticket, "money") : "N/A"} sub={t.sales ? `ARPU ${m(t.arpu, "money")}` : undefined} />
-
-        <div className="card span2">
-          <h2>Vendas por pagamento</h2>
-          {byMethod.length ? <HBars rows={byMethod} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}
-        </div>
-        <div className="card span2">
-          <h2>Vendas por fonte</h2>
-          {bySource.length ? <HBars rows={bySource} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}
-        </div>
-
-        <Tile label="Vendas rastreadas" value={approved.length ? `${Math.round((100 * tracked) / approved.length)}%` : "N/A"} tone={approved.length && tracked / approved.length < 0.8 ? "warn" : ""} sub="com UTM" />
-        <Tile label="Checkouts iniciados" value={m(t.ic, "int")} sub={t.ic ? `${m(t.cost_ic, "money")} por checkout` : undefined} />
-        <Tile label="CPM / CTR" value={m(t.cpm, "money")} sub={`CTR ${m(t.ctr, "pct")} · CPC ${m(t.cpc, "money")}`} />
-        <Tile label="Compras (Pixel)" value={m(t.meta_purchases, "int")} sub="o que o Meta reportou" />
-      </div>
-
-      <div className="grid g2" style={{ marginTop: 14 }}>
-        <div className="card">
-          <div className="top" style={{ marginBottom: 8 }}><h2 style={{ margin: 0 }}>Faturamento x Gasto</h2>
-            <div className="legend"><span><i style={{ background: "#7c5cff" }} />Faturamento</span><span><i style={{ background: "#ff6b81" }} />Gasto</span></div></div>
-          <DailyChart data={daily} currency={cur} />
-        </div>
-        <div className="card">
-          <h2>Funil</h2>
-          <Funnel steps={[
-            { label: "Impressões", value: t.impressions }, { label: "Cliques no link", value: t.link_clicks },
-            { label: "Visualizações da página", value: t.lpv }, { label: "Checkouts iniciados", value: t.ic }, { label: "Vendas", value: t.sales }
-          ]} />
-        </div>
-      </div>
-
-      <div className="grid g3" style={{ marginTop: 14 }}>
-        <div className="card" style={{ gridColumn: "span 2" }}><h2>Vendas por hora</h2><HourChart data={hours} /></div>
-        <div className="card"><h2>Vendas por posicionamento</h2><HBars rows={placements} currency={cur} /></div>
-      </div>
-
-      <div className="card" style={{ marginTop: 14, padding: 0 }}>
-        <div className="top" style={{ padding: "16px 18px 0" }}><h2 style={{ margin: 0 }}>Campanhas com mais lucro</h2><Link className="btn btn-ghost btn-sm" href={`/campanhas?p=${r.p}&from=${r.from}&to=${r.to}`}>Ver todas</Link></div>
-        <div className="tbl" style={{ marginTop: 12 }}>
-          <table>
-            <thead><tr><th>Campanha</th><th className="n">Gasto</th><th className="n">Vendas</th><th className="n">Faturamento</th><th className="n">Lucro</th><th className="n">ROAS</th><th className="n">CPA</th></tr></thead>
-            <tbody>
-              {!top.length && <tr><td colSpan={7} className="empty">Sem dados no período.</td></tr>}
-              {top.map((x) => (
-                <tr key={x.key}>
-                  <td className="name">{x.status && <span className={"badge b-" + x.status} style={{ marginRight: 8 }}>{x.status === "ACTIVE" ? "Ativa" : "Pausada"}</span>}{x.name}</td>
-                  <td className="n">{m(x.spend, "money")}</td><td className="n">{x.sales}</td><td className="n">{m(x.revenue, "money")}</td>
-                  <td className={"n " + tone(x.profit)}>{m(x.profit, "money")}</td><td className="n">{x.spend ? m(x.roas, "x") : "—"}</td><td className="n">{x.sales ? m(x.cpa, "money") : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <PainelEditavel
+        blocos={blocos}
+        ordem={Array.isArray(ws.layout?.ordem) ? ws.layout.ordem : null}
+        podeEditar={ctx.canEdit}
+        salvar={salvarLayout.bind(null, ws.id)}
+      />
     </>
   );
 }

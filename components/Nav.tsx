@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
+import PontoNovidades from "./PontoNovidades";
 
 export const WS_PAGES: [string, string, string, boolean][] = [
   // caminho, nome, ícone, só para quem configura
@@ -52,6 +53,7 @@ export default function Nav({ list, current, isAdmin }: { list: W[]; current?: s
       })}
       {open && !list.length && <div className="note" style={{ padding: "4px 12px" }}>Nenhum dashboard ainda.</div>}
       <div className="sep" />
+      <Link href="/novidades" className={p.startsWith("/novidades") ? "on" : ""}><Icon name="star" />Novidades<PontoNovidades /></Link>
       <Link href="/minha-conta" className={p.startsWith("/minha-conta") ? "on" : ""}><Icon name="user" />Minha conta</Link>
       <Link href="/avancado" className={p.startsWith("/avancado") ? "on" : ""}><Icon name="gear" />Avançado</Link>
     </nav>

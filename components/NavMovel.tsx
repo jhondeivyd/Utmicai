@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import PontoNovidades from "./PontoNovidades";
 import Icon, { Logo } from "./Icon";
 import { WS_PAGES } from "./Nav";
 
@@ -78,6 +79,7 @@ export default function NavMovel({ list, current, isAdmin, nome, papel, sair }:
               {!list.length && <div className="note" style={{ padding: "4px 12px" }}>Nenhum dashboard ainda.</div>}
 
               <div className="sep" />
+              <Link href="/novidades" className={p.startsWith("/novidades") ? "on" : ""}><Icon name="star" />Novidades<PontoNovidades /></Link>
               <Link href="/minha-conta" className={p.startsWith("/minha-conta") ? "on" : ""}><Icon name="user" />Minha conta</Link>
               <Link href="/avancado" className={p.startsWith("/avancado") ? "on" : ""}><Icon name="gear" />Avançado</Link>
               <div className="gaveta-sair">{sair}</div>

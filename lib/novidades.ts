@@ -1,0 +1,59 @@
+// Lista de novidades do UtmCai. A mais recente fica em cima.
+export type Novidade = { data: string; titulo: string; itens: string[] };
+
+export const NOVIDADES: Novidade[] = [
+  {
+    data: "2026-12-18",
+    titulo: "Painel que você monta do seu jeito",
+    itens: [
+      "Botão “Editar painel” no Resumo: arraste os quadros, tire os que não usa e ponha de volta quando quiser.",
+      "A ordem fica salva por dashboard."
+    ]
+  },
+  {
+    data: "2026-12-18",
+    titulo: "Avisos de venda no celular",
+    itens: [
+      "Instale o UtmCai pelo navegador e receba aviso de cada venda, mesmo com o app fechado.",
+      "Ao abrir o app instalado, ele pergunta se quer ativar os avisos.",
+      "O resumo do dia (08/12/18/23h) também chega no celular.",
+      "Telegram saiu: tudo passa pelo aviso do celular."
+    ]
+  },
+  {
+    data: "2026-12-18",
+    titulo: "A venda conta no dia do pagamento",
+    itens: [
+      "Antes a renovação de assinatura caía no dia em que o pedido foi criado, que costuma ser dias antes.",
+      "Agora venda aprovada conta no dia em que foi paga, como no checkout."
+    ]
+  },
+  {
+    data: "2026-12-18",
+    titulo: "Assinaturas separadas das vendas",
+    itens: [
+      "O painel separa venda avulsa, 1ª cobrança e renovação, e mostra a receita recorrente.",
+      "A classificação passou a usar o evento que a KashPay manda, em vez de adivinhar.",
+      "A notificação e a tela de Pedidos mostram qual parcela da assinatura é a cobrança."
+    ]
+  },
+  {
+    data: "2026-12-17",
+    titulo: "Painel para celular",
+    itens: [
+      "Barra de navegação embaixo e menu em gaveta.",
+      "Filtros em duas colunas, com caixas maiores para o dedo.",
+      "Todos os botões mostram que foram clicados enquanto processam."
+    ]
+  },
+  {
+    data: "2026-12-17",
+    titulo: "Facebook em um clique",
+    itens: [
+      "Botão “Conectar com Facebook” nas Integrações, sem precisar colar token.",
+      "Link para conectar em outro navegador, para quem usa multilogin."
+    ]
+  }
+];
+
+export const ULTIMA = NOVIDADES[0]?.data || "";
