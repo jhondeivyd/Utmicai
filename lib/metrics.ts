@@ -153,14 +153,14 @@ export function byDay(sales: any[], spend: any[], days: string[], tz: string) {
   const m = new Map(days.map((d) => [d, { day: d, revenue: 0, spend: 0, sales: 0 }]));
   for (const s of spend) { const r = m.get(s.date); if (r) r.spend += Number(s.spend) || 0; }
   for (const s of sales) if (s.status === "approved") {
-    const r = m.get(partsIn(tz, s.created_at).day); if (r) { r.revenue += Number(s.amount) || 0; r.sales++; }
+    const r = m.get(partsIn(tz, s.sale_date || s.created_at).day); if (r) { r.revenue += Number(s.amount) || 0; r.sales++; }
   }
   return [...m.values()];
 }
 
 export function byHour(sales: any[], tz: string) {
   const h = Array.from({ length: 24 }, (_, i) => ({ hour: i, sales: 0, revenue: 0 }));
-  for (const s of sales) if (s.status === "approved") { const x = h[partsIn(tz, s.created_at).hour]; x.sales++; x.revenue += Number(s.amount) || 0; }
+  for (const s of sales) if (s.status === "approved") { const x = h[partsIn(tz, s.sale_date || s.created_at).hour]; x.sales++; x.revenue += Number(s.amount) || 0; }
   return h;
 }
 

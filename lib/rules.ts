@@ -88,7 +88,7 @@ export async function runRulesForWorkspace(ws: any, opts: { onlyRuleId?: string;
     const r = windowRange(rule.time_window, ws.timezone);
     const [{ data: sales }, { data: spend }] = await Promise.all([
       db.from("sales").select("status,amount,product_name,customer_email,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name")
-        .eq("workspace_id", ws.id).gte("created_at", r.startIso).lt("created_at", r.endIso).limit(20000),
+        .eq("workspace_id", ws.id).gte("sale_date", r.startIso).lt("sale_date", r.endIso).limit(20000),
       db.from("ad_spend").select("*").eq("workspace_id", ws.id).gte("date", r.from).lte("date", r.to).limit(50000)
     ]);
     const prodSales = rule.product ? (sales || []).filter((s: any) => (s.product_name || "") === rule.product) : sales || [];

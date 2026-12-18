@@ -16,8 +16,8 @@ async function all(q: () => any) {
 export async function loadPeriod(ws: any, r: { from: string; to: string; startIso: string; endIso: string }) {
   const db = admin();
   const [sales, spend, entities, prods, fees] = await Promise.all([
-    all(() => db.from("sales").select("status,amount,product_name,customer_email,created_at,utm_source,placement,provider,payment_method,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,net_amount,tipo")
-      .eq("workspace_id", ws.id).gte("created_at", r.startIso).lt("created_at", r.endIso).order("created_at")),
+    all(() => db.from("sales").select("status,amount,product_name,customer_email,created_at,sale_date,utm_source,placement,provider,payment_method,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,net_amount,tipo")
+      .eq("workspace_id", ws.id).gte("sale_date", r.startIso).lt("sale_date", r.endIso).order("sale_date")),
     all(() => db.from("ad_spend").select("*").eq("workspace_id", ws.id).gte("date", r.from).lte("date", r.to).order("date")),
     all(() => db.from("ad_entities").select("*").eq("workspace_id", ws.id).order("id")),
     db.from("product_costs").select("*").eq("workspace_id", ws.id).then((x: any) => x.data || []),

@@ -23,7 +23,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<R
   const ws = ctx.ws;
   const r = resolveRange(sp, ws.timezone);
   let q = admin().from("sales").select("*").eq("workspace_id", ws.id)
-    .gte("created_at", r.startIso).lt("created_at", r.endIso).order("created_at", { ascending: false }).limit(500);
+    .gte("sale_date", r.startIso).lt("sale_date", r.endIso).order("sale_date", { ascending: false }).limit(500);
   if (sp.s && ST[sp.s]) q = q.eq("status", sp.s);
   const { data: sales } = await q;
   const extra: Record<string, string> = sp.s ? { s: sp.s } : {};
@@ -45,7 +45,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<R
             {(!sales || !sales.length) && <tr><td colSpan={11} className="mut">Nenhuma venda no período.</td></tr>}
             {(sales || []).map((s: any) => (
               <tr key={s.id}>
-                <td>{new Date(s.created_at).toLocaleString("pt-BR", { timeZone: ws.timezone, dateStyle: "short", timeStyle: "short" })}</td>
+                <td>{new Date(s.sale_date || s.created_at).toLocaleString("pt-BR", { timeZone: ws.timezone, dateStyle: "short", timeStyle: "short" })}</td>
                 <td><span className={"badge b-" + s.status}>{ST[s.status]}</span></td>
                 <td>{tipoDe(s)}</td>
                 <td className="n">{money(Number(s.amount), s.currency || ws.currency)}</td>

@@ -19,7 +19,7 @@ export default async function Utms({ searchParams }: { searchParams: Promise<Rec
   const by = PARAMS.some(([k]) => k === sp.by) ? sp.by : "utm_source";
   const db = admin();
   const [{ data: sales }, { data: clicks }] = await Promise.all([
-    db.from("sales").select("status,amount,utm_source,utm_medium,utm_campaign,utm_content,utm_term").eq("workspace_id", ws.id).gte("created_at", r.startIso).lt("created_at", r.endIso).limit(20000),
+    db.from("sales").select("status,amount,utm_source,utm_medium,utm_campaign,utm_content,utm_term").eq("workspace_id", ws.id).gte("sale_date", r.startIso).lt("sale_date", r.endIso).limit(20000),
     db.from("clicks").select("utm_source,utm_medium,utm_campaign,utm_content,utm_term").eq("workspace_id", ws.id).gte("created_at", r.startIso).lt("created_at", r.endIso).limit(50000)
   ]);
   const map = new Map<string, { clicks: number; sales: number; revenue: number; pending: number; refunds: number }>();
