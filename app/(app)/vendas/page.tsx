@@ -9,6 +9,13 @@ import RangeBar from "@/components/RangeBar";
 const ST: Record<string, string> = { approved: "Aprovada", pending: "Pendente", refunded: "Reembolso", chargeback: "Chargeback", canceled: "Cancelada" };
 const maskEmail = (e?: string) => (e ? e.replace(/^(.{2}).*(@.*)$/, "$1•••$2") : "—");
 
+// "Assinatura 3ª" para cobranças de assinatura, "Avulsa" para venda normal
+function tipoDe(s: any) {
+  const assina = !!s.subscription_id || (s.tipo && s.tipo !== "venda");
+  if (!assina) return <span className="mut">Avulsa</span>;
+  return <span>Assinatura{s.parcela ? <b> {s.parcela}ª</b> : null}</span>;
+}
+
 export default async function Vendas({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
   const ctx = await getContext();
@@ -33,13 +40,14 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<R
       </div>
       <div className="card tbl">
         <table>
-          <thead><tr><th>Data</th><th>Status</th><th className="n">Valor</th><th>Produto</th><th>Cliente</th><th>Origem</th><th>Campanha</th><th>Anúncio</th><th>Checkout</th><th>CAPI</th></tr></thead>
+          <thead><tr><th>Data</th><th>Status</th><th>Tipo</th><th className="n">Valor</th><th>Produto</th><th>Cliente</th><th>Origem</th><th>Campanha</th><th>Anúncio</th><th>Checkout</th><th>CAPI</th></tr></thead>
           <tbody>
-            {(!sales || !sales.length) && <tr><td colSpan={10} className="mut">Nenhuma venda no período.</td></tr>}
+            {(!sales || !sales.length) && <tr><td colSpan={11} className="mut">Nenhuma venda no período.</td></tr>}
             {(sales || []).map((s: any) => (
               <tr key={s.id}>
                 <td>{new Date(s.created_at).toLocaleString("pt-BR", { timeZone: ws.timezone, dateStyle: "short", timeStyle: "short" })}</td>
                 <td><span className={"badge b-" + s.status}>{ST[s.status]}</span></td>
+                <td>{tipoDe(s)}</td>
                 <td className="n">{money(Number(s.amount), s.currency || ws.currency)}</td>
                 <td className="name">{s.product_name || "—"}</td>
                 <td>{maskEmail(s.customer_email)}</td>

@@ -112,6 +112,21 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
     .upsert(row, { onConflict: "workspace_id,provider,external_id" }).select("*").single();
   if (error) throw new Error(error.message);
 
+  // 2b. parcela: qual cobrança desta assinatura é esta (1ª, 2ª, 3ª...)
+  let parcela: number | null = saved.parcela ?? null;
+  if (saved.status === "approved" && saved.subscription_id && !parcela) {
+    const { data: pagas } = await db.from("sales").select("id,approved_at,created_at")
+      .eq("workspace_id", ws.id).eq("subscription_id", saved.subscription_id)
+      .in("status", ["approved", "refunded", "chargeback"]);
+    const lista = (pagas || [])
+      .map((p: any) => ({ id: p.id, t: new Date(p.approved_at || p.created_at).getTime() }))
+      .sort((a, b) => a.t - b.t || String(a.id).localeCompare(String(b.id)));
+    const i = lista.findIndex((p) => p.id === saved.id);
+    parcela = i >= 0 ? i + 1 : lista.length || 1;
+    await db.from("sales").update({ parcela }).eq("id", saved.id);
+    saved.parcela = parcela;
+  }
+
   // 3. ações só uma vez por venda aprovada
   if (saved.status === "approved") {
     if (!saved.capi_sent_at && ws.pixel_id && ws.capi_token) {
@@ -121,8 +136,11 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
     }
     if (!saved.notified_at && notifyOf(ws).approved) {
       const liquido = await netOf(ws, saved);
-      const rotulo = tipo === "renovacao" ? "Renovação" : tipo === "assinatura" ? "Nova assinatura" : "Venda aprovada";
-      await avisarVenda(ws, `${rotulo}! ${ws.name}`,
+      const assina = !!saved.subscription_id || tipo !== "venda";
+      const rotulo = assina
+        ? `Assinatura${parcela ? ` · ${parcela}ª cobrança` : ""} · ${ws.name}`
+        : `Venda aprovada! ${ws.name}`;
+      await avisarVenda(ws, rotulo,
         `${notifyOf(ws).value === "comissao" ? "Comissão" : "Valor"}: ${money(notifyOf(ws).value === "comissao" ? liquido : Number(saved.amount) || 0, ws.currency)}${saved.product_name ? ` · ${saved.product_name}` : ""}`
       ).catch(() => {});
     }

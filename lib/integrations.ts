@@ -83,12 +83,20 @@ export const NOTIFY_DEFAULT = { pending: false, approved: true, value: "comissao
 export const notifyOf = (ws: any) => ({ ...NOTIFY_DEFAULT, ...(ws?.notify || {}) });
 
 // Mensagem de venda (aprovada ou pendente), conforme as opções em Notificações
+// "💰 Venda aprovada!" ou "🔁 Assinatura · 3ª cobrança"
+function cabecalho(sale: any, pend: boolean) {
+  if (pend) return "⏳ <b>Venda pendente</b>";
+  const assina = !!sale.subscription_id || (sale.tipo && sale.tipo !== "venda");
+  if (!assina) return "💰 <b>Venda aprovada!</b>";
+  return `🔁 <b>Assinatura${sale.parcela ? ` · ${sale.parcela}ª cobrança` : ""}</b>`;
+}
+
 export function saleMessage(ws: any, sale: any, net?: number) {
   const n = notifyOf(ws);
   const pend = sale.status === "pending";
   const val = n.value === "comissao" && typeof net === "number" ? net : Number(sale.amount);
   const lines = [
-    `${pend ? "⏳ <b>Venda pendente</b>" : "💰 <b>Venda aprovada!</b>"}${n.dashname ? " | " + esc(ws.name) : ""}`,
+    `${cabecalho(sale, pend)}${n.dashname ? " | " + esc(ws.name) : ""}`,
     `${n.value === "comissao" ? "Comissão" : "Valor"}: <b>${money(val, sale.currency || ws.currency)}</b>`,
     n.product && sale.product_name ? `Produto: ${esc(sale.product_name)}` : null,
     n.campaign ? `Campanha: ${esc(String(sale.campaign_name || sale.utm_campaign || "sem rastreio").split("|")[0])}` : null
