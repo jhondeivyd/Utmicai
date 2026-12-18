@@ -59,6 +59,19 @@ export default function AppMovel() {
     } finally { setATrabalhar(false); }
   };
 
+  const testar = async () => {
+    setATrabalhar(true); setRecado(null);
+    try {
+      const r = await fetch("/api/push/teste", { method: "POST" });
+      const j = await r.json();
+      setRecado(j.enviados > 0
+        ? `Aviso de teste enviado para ${j.enviados} aparelho(s). Deve chegar em segundos.`
+        : "Nenhum aparelho registrado ainda. Ative os avisos aqui pelo app instalado.");
+    } catch {
+      setRecado("Não foi possível enviar o teste.");
+    } finally { setATrabalhar(false); }
+  };
+
   const desligar = async () => {
     setATrabalhar(true); setRecado(null);
     try {
@@ -107,7 +120,8 @@ export default function AppMovel() {
       {estado === "negado" && <p className="note">Os avisos foram bloqueados. Liberte-os nas configurações do navegador para este site e volte aqui.</p>}
       {estado === "desligado" && <div><button className="btn" onClick={ligar} disabled={aTrabalhar}>{aTrabalhar ? "Ativando…" : "Ativar avisos de venda"}</button></div>}
       {estado === "ligado" && <div className="inline">
-        <button className="btn btn-ghost" onClick={desligar} disabled={aTrabalhar}>{aTrabalhar ? "Desativando…" : "Desativar avisos neste dispositivo"}</button>
+        <button className="btn btn-sm" onClick={testar} disabled={aTrabalhar}>{aTrabalhar ? "Enviando…" : "Enviar aviso de teste"}</button>
+        <button className="btn btn-ghost btn-sm" onClick={desligar} disabled={aTrabalhar}>{aTrabalhar ? "Desativando…" : "Desativar avisos neste dispositivo"}</button>
       </div>}
 
       {recado && <p className="note ok">{recado}</p>}

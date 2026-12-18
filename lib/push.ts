@@ -42,25 +42,34 @@ export async function apagarSubscricao(endpoint: string) {
   await admin().from("push_subs").delete().eq("endpoint", endpoint);
 }
 
-// Envia a quem tem acesso a este dashboard. Inscrições mortas são excluídas.
-export async function avisarVenda(ws: any, titulo: string, texto: string) {
-  const db = admin();
-  const { data: membros } = await db.from("members").select("user_id").eq("workspace_id", ws.id);
-  const ids = (membros || []).map((m: any) => m.user_id);
-  if (!ids.length) return;
+// Envia para os celulares destes usuários. Inscrições mortas são excluídas.
+export async function avisarUsuarios(ids: string[], titulo: string, texto: string, tag = "utmcai") {
+  const lista = Array.from(new Set((ids || []).filter(Boolean)));
+  if (!lista.length) return 0;
 
-  const { data: subs } = await db.from("push_subs").select("*").in("user_id", ids);
-  if (!subs?.length) return;
+  const db = admin();
+  const { data: subs } = await db.from("push_subs").select("*").in("user_id", lista);
+  if (!subs?.length) return 0;
 
   const { pub, priv } = await chaves();
   webpush.setVapidDetails(CONTACTO, pub, priv);
-  const carga = JSON.stringify({ title: titulo, body: texto, url: "/dashboard", tag: "venda-" + ws.id });
+  const carga = JSON.stringify({ title: titulo, body: texto, url: "/dashboard", tag });
 
+  let enviados = 0;
   await Promise.all(subs.map(async (s: any) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } } as any, carga);
+      enviados++;
     } catch (e: any) {
       if (e?.statusCode === 404 || e?.statusCode === 410) await apagarSubscricao(s.endpoint);
     }
   }));
+  return enviados;
+}
+
+// Avisa quem tem acesso a este dashboard: o dono mais os colaboradores.
+export async function avisarVenda(ws: any, titulo: string, texto: string) {
+  const { data: membros } = await admin().from("members").select("user_id").eq("workspace_id", ws.id);
+  const ids = [ws.created_by, ...(membros || []).map((m: any) => m.user_id)];
+  return avisarUsuarios(ids, titulo, texto, "venda-" + ws.id);
 }
