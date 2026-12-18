@@ -47,7 +47,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ token: str
           external_id: assina && subId ? `sub_${subId}_1` : (o.payment_intent || o.id),
           payment_ref: o.payment_intent || null,
           status,
-          tipo: assina ? "assinatura" : "venda",
+          tipo: assina ? "assinatura" : "venda", tipo_certo: true,
           subscription_id: subId,
           amount: amt(o.amount_total || 0, o.currency),
           currency: (o.currency || "").toUpperCase(),
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ token: str
           customer_email: (o.customer_email || "").toLowerCase() || null,
           customer_name: o.customer_name || null,
           payment_method: "card",
-          tipo: primeira ? "assinatura" : "renovacao",
+          tipo: primeira ? "assinatura" : "renovacao", tipo_certo: true,
           subscription_id: sub
         };
         const r = await ingestSale(ws, "stripe", sale, { ...o, metadata: meta });

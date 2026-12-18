@@ -74,7 +74,7 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
       .eq("workspace_id", ws.id).eq("subscription_id", sale.subscription_id)
       .neq("external_id", sale.external_id).order("created_at").limit(1);
     const primeira = antes?.[0];
-    if (primeira && tipo === "assinatura") tipo = "renovacao";
+    if (primeira && tipo === "assinatura" && !sale.tipo_certo) tipo = "renovacao";
     if (primeira && !utms.utm_source && !utms.utm_campaign) {
       utms = { utm_source: primeira.utm_source, utm_medium: primeira.utm_medium, utm_campaign: primeira.utm_campaign,
                utm_content: primeira.utm_content, utm_term: primeira.utm_term };

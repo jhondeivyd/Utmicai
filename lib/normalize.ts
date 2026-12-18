@@ -17,6 +17,7 @@ export type NormalizedSale = {
   payment_method?: string | null;
   net_amount?: number | null;
   tipo?: "venda" | "assinatura" | "renovacao";
+  tipo_certo?: boolean;   // o checkout disse-nos o tipo: não adivinhar
   subscription_id?: string | null;
 };
 
@@ -223,15 +224,20 @@ export function normalizeKashpay(payload: any): NormalizedSale | null {
     customer_ip: str(d.customer?.ip ?? d.ip),
     payment_method: normalizeMethod(d.payment_method ?? d.payment_details?.card_brand),
     tipo: tipoKashpay(evento, d),
+    tipo_certo: true,
     subscription_id: str(d.subscription?.id)
   };
 }
 
 // venda avulsa, 1ª cobrança da assinatura, ou renovação.
 // Quando não dá para saber pelo evento, quem decide é o histórico da assinatura (ver ingest).
+// A KashPay diz no próprio evento o que é cada cobrança:
+//   subscription.renewed -> renovação | subscription.created -> 1ª cobrança
+//   order.paid com id de assinatura -> 1ª cobrança | order.paid sem id -> venda avulsa
 function tipoKashpay(evento: string, d: any): "venda" | "assinatura" | "renovacao" {
-  if (/renew|renov/i.test(evento)) return "renovacao";
+  const e = String(evento || "").toLowerCase();
+  if (e.startsWith("subscription.renew") || /renew|renov/.test(e)) return "renovacao";
   if (d?.parent_order_id) return "renovacao";
-  if (!d?.subscription && !/subscription/i.test(evento)) return "venda";
-  return "assinatura";
+  if (e.startsWith("subscription.")) return "assinatura";
+  return d?.subscription?.id ? "assinatura" : "venda";
 }
