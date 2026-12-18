@@ -56,7 +56,7 @@ export default async function Regras({ searchParams }: { searchParams: Promise<R
   return (
     <>
       {msg && <div className={"flash" + (msg.startsWith("e:") ? " e" : "")}>{msg.slice(msg.indexOf(":") + 1)}</div>}
-      {!ws.meta_access_token && <div className="flash e">Ligue o Meta Ads em <Link className="pos" href="/integracoes">Integrações</Link> antes de criar regras.</div>}
+      {!ws.meta_access_token && <div className="flash e">Conecte o Meta Ads em <Link className="pos" href="/integracoes">Integrações</Link> antes de criar regras.</div>}
       <div className="subtabs"><Link className="on" href="/regras"><Icon name="meta" size={16} />Meta</Link></div>
 
       <div className="card tbl" style={{ padding: 0 }}>
@@ -80,7 +80,7 @@ export default async function Regras({ searchParams }: { searchParams: Promise<R
                 <td><div className="inline">
                   <form action={testRule}>{H}<input type="hidden" name="id" value={r.id} /><button className="icon-btn" title="Simular agora (não muda nada no Meta)"><Icon name="play" size={14} /></button></form>
                   <Link className="icon-btn" href={`/regras?edit=${r.id}`} title="Editar"><Icon name="edit" size={14} /></Link>
-                  <form action={deleteRule}>{H}<input type="hidden" name="id" value={r.id} /><ConfirmButton className="icon-btn" title="Apagar" msg={`Apagar a regra "${r.name}"?`}><Icon name="trash" size={14} /></ConfirmButton></form>
+                  <form action={deleteRule}>{H}<input type="hidden" name="id" value={r.id} /><ConfirmButton className="icon-btn" title="Excluir" msg={`Excluir a regra "${r.name}"?`}><Icon name="trash" size={14} /></ConfirmButton></form>
                 </div></td>
               </tr>
             ))}

@@ -4,7 +4,7 @@ import { appCreds, authUrl } from "@/lib/metaoauth";
 
 export const runtime = "nodejs";
 
-// Manda a pessoa para o login do Facebook
+// Ma pessoa está para o login do Facebook
 export async function GET(req: NextRequest) {
   const wsId = req.nextUrl.searchParams.get("ws") || "";
   const ctx = await getContext();

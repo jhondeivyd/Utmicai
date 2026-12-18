@@ -36,7 +36,7 @@ export default async function Taxas({ searchParams }: { searchParams: Promise<Re
         <div className="grid">
           <form action={saveTax} className="card form">
             {H}
-            <div className="card-h"><h2>Imposto</h2><button className="btn btn-ghost btn-sm">Guardar</button></div>
+            <div className="card-h"><h2>Imposto</h2><button className="btn btn-ghost btn-sm">Salvar</button></div>
             <p className="note">Configure o imposto dos seus produtos.</p>
             <div className="row2">
               <label>Imposto sobre o faturamento (%)<input className="input" name="tax_percent" defaultValue={ws.tax_percent ?? 0} inputMode="decimal" /></label>
@@ -56,7 +56,7 @@ export default async function Taxas({ searchParams }: { searchParams: Promise<Re
                   </div>
                   <div className="dash-act">
                     <Link className="icon-btn" href={`/taxas?fee=${f.id}`} title="Editar"><Icon name="edit" size={15} /></Link>
-                    <form action={deleteFee}>{H}<input type="hidden" name="id" value={f.id} /><ConfirmButton className="icon-btn" title="Apagar" msg={`Apagar a taxa "${f.name}"?`}><Icon name="trash" size={15} /></ConfirmButton></form>
+                    <form action={deleteFee}>{H}<input type="hidden" name="id" value={f.id} /><ConfirmButton className="icon-btn" title="Excluir" msg={`Excluir a taxa "${f.name}"?`}><Icon name="trash" size={15} /></ConfirmButton></form>
                   </div>
                 </div>
               ))}
@@ -67,7 +67,7 @@ export default async function Taxas({ searchParams }: { searchParams: Promise<Re
 
         <form action={saveProductCosts} className="card form">
           {H}
-          <div className="card-h"><h2>Custo de Produtos</h2><button className="btn btn-ghost btn-sm">Guardar</button></div>
+          <div className="card-h"><h2>Custo de Produtos</h2><button className="btn btn-ghost btn-sm">Salvar</button></div>
           <p className="note">Configure o custo dos seus produtos. Os nomes vêm das vendas recebidas. “Por venda” desconta em cada venda; “Mensal” é um custo fixo dividido pelos dias.</p>
           {!all.length && <p className="mut">Ainda não chegou nenhuma venda com nome de produto.</p>}
           {all.map((n, i) => {
@@ -100,7 +100,7 @@ export default async function Taxas({ searchParams }: { searchParams: Promise<Re
                 <option value="todas">Todas</option>{Object.entries(METHOD_LABEL).filter(([k]) => k !== "outro").map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select></label>
             <label>Regra de cálculo<select className="input" disabled><option>Valor de faturamento</option></select></label>
-            <button className="btn" style={{ justifyContent: "center" }}>Guardar Taxa</button>
+            <button className="btn" style={{ justifyContent: "center" }}>Salvar Taxa</button>
           </form>
         </>
       )}

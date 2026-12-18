@@ -8,7 +8,7 @@ export default function ConfirmButton({ msg, className, title, children, aguarde
   return (
     <button
       className={(className || "") + (pending ? " a-trabalhar" : "")}
-      title={pending ? "A enviar ao Meta…" : title}
+      title={pending ? "Enviando ao Meta…" : title}
       disabled={pending}
       aria-busy={pending}
       onClick={(e) => { if (!window.confirm(msg)) e.preventDefault(); }}

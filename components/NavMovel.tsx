@@ -7,7 +7,7 @@ import { WS_PAGES } from "./Nav";
 
 type W = { id: string; name: string; role: string };
 
-// Barra de baixo + gaveta: a navegação do UtmCai no telemóvel.
+// Barra de baixo + gaveta: a navegação do UtmCai no celular.
 export default function NavMovel({ list, current, isAdmin, nome, papel, sair }:
   { list: W[]; current?: string; isAdmin: boolean; nome: string; papel: string; sair: React.ReactNode }) {
   const p = usePathname() || "";

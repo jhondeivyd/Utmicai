@@ -47,7 +47,7 @@ async function dashboardCerto(ws: any, utms: any) {
 
 const RANK: Record<string, number> = { pending: 0, canceled: 1, approved: 2, refunded: 3, chargeback: 4 };
 
-// Guarda/atualiza a venda, associa ao clique, envia CAPI e Telegram.
+// Salva/atualiza a venda, associa ao clique, envia CAPI e Telegram.
 export async function ingestSale(wsEntrada: any, provider: string, sale: NormalizedSale, rawPayload: any) {
   let ws = wsEntrada;
   const db = admin();
@@ -85,7 +85,7 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
   // 1b. a venda pertence a este dashboard? (filtro de UTM)
   ws = await dashboardCerto(ws, utms);
 
-  // 2. venda existente → merge sem apagar dados nem "voltar" status
+  // 2. venda existente → merge sem excluir dados nem "voltar" status
   const { data: existing } = await db.from("sales").select("*")
     .eq("workspace_id", ws.id).eq("provider", provider).eq("external_id", sale.external_id).maybeSingle();
 

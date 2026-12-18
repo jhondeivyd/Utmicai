@@ -25,7 +25,7 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
   return (
     <>
       {msg && <div className={"flash" + (msg.startsWith("e:") ? " e" : "")}>{msg.slice(msg.indexOf(":") + 1)}</div>}
-      {!tg && <div className="flash e">Ligue o Telegram no fim desta página para receber as notificações.</div>}
+      {!tg && <div className="flash e">Conecte o Telegram no fim desta página para receber as notificações.</div>}
       <div style={{ marginBottom: 14 }}><AppMovel /></div>
       <form action={saveNotify}>
         <input type="hidden" name="ws" value={ws.id} />
@@ -64,7 +64,7 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
           </div>
 
           <div className="card form" style={{ gridColumn: "1/-1" }}>
-            <h2>Telegram {tg ? <span className="ok">• ligado</span> : <span className="mut">• não ligado</span>}</h2>
+            <h2>Telegram {tg ? <span className="ok">• conectado</span> : <span className="mut">• não conectado</span>}</h2>
             <div className="row2">
               <label>Token do bot {ws.telegram_bot_token ? <span className="ok">• definido</span> : <span className="mut">• vazio</span>}
                 <input className="input" name="telegram_bot_token" type="password" placeholder={ws.telegram_bot_token ? "deixe vazio para manter" : "cole aqui"} autoComplete="off" />
@@ -75,7 +75,7 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-          <SaveButton>Guardar notificações</SaveButton>
+          <SaveButton>Salvar notificações</SaveButton>
         </div>
       </form>
       {tg && <form action={testNotify} style={{ marginTop: 8 }}><input type="hidden" name="ws" value={ws.id} /><button className="btn btn-ghost btn-sm">Enviar relatório de teste agora</button></form>}

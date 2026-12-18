@@ -4,7 +4,7 @@ import { appCreds, authUrl } from "@/lib/metaoauth";
 
 export const runtime = "nodejs";
 
-// Link para ligar o Facebook noutro navegador (multilogin).
+// Link para ligar o Facebook em outro navegador (multilogin).
 // Não precisa de sessão no UtmCai: o próprio link dá a autorização, uma vez só.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

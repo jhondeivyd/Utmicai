@@ -3,7 +3,7 @@ import Voltar from "./Voltar";
 
 export const dynamic = "force-dynamic";
 
-// Página final do link de ligação (aberta no navegador multilogin)
+// Página final do link de conexão (aberta no navegador multilogin)
 export default async function Ligado({ searchParams }: { searchParams: Promise<{ e?: string; nome?: string; ws?: string }> }) {
   const sp = await searchParams;
   const erro = sp.e;
@@ -14,7 +14,7 @@ export default async function Ligado({ searchParams }: { searchParams: Promise<{
         <div className="brand" style={{ justifyContent: "center", margin: 0 }}><Logo /><b>Utm<span>Cai</span></b></div>
         {erro ? (
           <>
-            <h2 style={{ margin: 0 }}>Não deu para ligar</h2>
+            <h2 style={{ margin: 0 }}>Não foi possível conectar</h2>
             <p className="note">{erro}</p>
             <a className="btn" href={destino}>Voltar ao UtmCai</a>
           </>

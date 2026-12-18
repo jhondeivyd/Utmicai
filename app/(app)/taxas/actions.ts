@@ -12,7 +12,7 @@ export async function saveTax(fd: FormData) {
   await assertCanEdit(wsId);
   const { error } = await admin().from("workspaces").update({ tax_percent: num(fd.get("tax_percent")), ads_tax_percent: num(fd.get("ads_tax_percent")) }).eq("id", wsId);
   if (error) return back(error.message, false);
-  back("Imposto guardado");
+  back("Imposto salvo");
 }
 
 export async function saveFee(fd: FormData) {
@@ -30,14 +30,14 @@ export async function saveFee(fd: FormData) {
   if (error) return back(error.message, false);
   // a taxa antiga (campo único) deixa de contar quando há taxas na lista
   await db.from("workspaces").update({ gateway_fee_percent: 0 }).eq("id", wsId);
-  back("Taxa guardada");
+  back("Taxa salva");
 }
 
 export async function deleteFee(fd: FormData) {
   const wsId = String(fd.get("ws"));
   await assertCanEdit(wsId);
   await admin().from("fees").delete().eq("id", String(fd.get("id"))).eq("workspace_id", wsId);
-  back("Taxa apagada");
+  back("Taxa excluída");
 }
 
 export async function saveProductCosts(fd: FormData) {
@@ -53,5 +53,5 @@ export async function saveProductCosts(fd: FormData) {
   await db.from("product_costs").delete().eq("workspace_id", wsId);
   const keep = rows.filter((r) => r.cost > 0);
   if (keep.length) { const { error } = await db.from("product_costs").insert(keep); if (error) return back(error.message, false); }
-  back("Custos de produto guardados");
+  back("Custos de produto salvos");
 }

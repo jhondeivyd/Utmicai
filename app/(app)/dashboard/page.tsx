@@ -84,7 +84,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
         <div className="inline">
           <span className="updated">{lastSync === null ? "Meta nunca sincronizado" : lastSync < 2 ? "Atualizado agora mesmo" : `Atualizado há ${lastSync < 60 ? lastSync + " min" : Math.round(lastSync / 60) + " h"}`}</span>
           {ctx.canEdit && ws.meta_access_token && (
-            <form action={syncNow}><input type="hidden" name="ws" value={ws.id} /><input type="hidden" name="days" value="3" /><SaveButton className="btn btn-sm" aguarde="A atualizar…">Atualizar</SaveButton></form>
+            <form action={syncNow}><input type="hidden" name="ws" value={ws.id} /><input type="hidden" name="days" value="3" /><SaveButton className="btn btn-sm" aguarde="Atualizando…">Atualizar</SaveButton></form>
           )}
         </div>
       </div>

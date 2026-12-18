@@ -6,7 +6,7 @@ function BotaoOk() {
   const { pending } = useFormStatus();
   return (
     <button className="btn btn-sm" disabled={pending} aria-busy={pending}>
-      {pending ? <><span className="spin" aria-hidden /> a enviar…</> : "OK"}
+      {pending ? <><span className="spin" aria-hidden /> enviando…</> : "OK"}
     </button>
   );
 }

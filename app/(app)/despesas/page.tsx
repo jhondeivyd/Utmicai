@@ -59,7 +59,7 @@ export default async function Despesas({ searchParams }: { searchParams: Promise
                 <td className="n">{m(Number(x.amount))}</td>
                 <td><div className="dash-act">
                   <Link className="icon-btn" href={keep({ edit: x.id })} title="Editar"><Icon name="edit" size={15} /></Link>
-                  <form action={deleteExpense}>{H}<input type="hidden" name="id" value={x.id} /><ConfirmButton className="icon-btn" title="Apagar" msg="Apagar esta despesa?"><Icon name="trash" size={15} /></ConfirmButton></form>
+                  <form action={deleteExpense}>{H}<input type="hidden" name="id" value={x.id} /><ConfirmButton className="icon-btn" title="Excluir" msg="Excluir esta despesa?"><Icon name="trash" size={15} /></ConfirmButton></form>
                 </div></td>
               </tr>
             ))}
@@ -79,7 +79,7 @@ export default async function Despesas({ searchParams }: { searchParams: Promise
             <label>Categoria<select className="input" name="category" defaultValue={editing.category}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
             <label>Descrição<input className="input" name="description" defaultValue={editing.description || ""} placeholder="Ex.: Assinatura da ferramenta X" /></label>
             <label>Valor ({ws.currency})<input className="input" name="amount" defaultValue={editing.amount ?? ""} placeholder="0,00" inputMode="decimal" required /></label>
-            <button className="btn" style={{ justifyContent: "center" }}>Guardar</button>
+            <button className="btn" style={{ justifyContent: "center" }}>Salvar</button>
           </form>
         </>
       )}

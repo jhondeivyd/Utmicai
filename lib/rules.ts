@@ -46,7 +46,7 @@ export function describeRule(r: any, currency: string) {
   return `Se ${conds} (${WINDOWS[r.time_window]?.toLowerCase()}) → ${act}`;
 }
 
-// valor da condição: % é guardado como número inteiro (ex: 1.5 = 1,5%)
+// valor da condição: % é salvo como número inteiro (ex: 1.5 = 1,5%)
 const condValue = (metric: string, v: number) => (METRICS[metric]?.fmt === "pct" ? v / 100 : v);
 
 export async function runRulesForWorkspace(ws: any, opts: { onlyRuleId?: string; forceDry?: boolean } = {}) {

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { serverClient } from "./supabase/server";
 import { admin } from "./supabase/admin";
 
-// Utilizador, dashboards dele e o dashboard atual (linha completa, só no servidor).
+// Usuário, dashboards dele e o dashboard atual (linha completa, só no servidor).
 // cache(): o layout e a página partilham o mesmo resultado — não repete consultas.
 export const getContext = cache(async (wsParam?: string) => {
   const sb = await serverClient();
@@ -44,7 +44,7 @@ export const getContext = cache(async (wsParam?: string) => {
   };
 });
 
-// Garante que o utilizador pode editar o dashboard (para server actions)
+// Garante que o usuário pode editar o dashboard (para server actions)
 export async function assertCanEdit(wsId: string) {
   const ctx = await getContext(wsId);
   if (!ctx.ws || ctx.ws.id !== wsId || !ctx.canEdit) throw new Error("Sem permissão");

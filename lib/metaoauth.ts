@@ -40,7 +40,7 @@ export async function exchangeCode(code: string, origin: string) {
   const short = await gget(`${GRAPH()}/oauth/access_token?${new URLSearchParams({
     client_id: id, client_secret: secret, redirect_uri: redirectUri(origin), code
   })}`);
-  // Token de utilizador do sistema nao se troca por outro e nao expira;
+  // Token de usuário do sistema nao se troca por outro e nao expira;
   // o token de pessoa troca-se por um de longa duracao (cerca de 60 dias).
   const long = await gget(`${GRAPH()}/oauth/access_token?${new URLSearchParams({
     grant_type: "fb_exchange_token", client_id: id, client_secret: secret, fb_exchange_token: short.access_token

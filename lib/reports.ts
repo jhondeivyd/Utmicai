@@ -20,8 +20,8 @@ export async function buildReport(ws: any, style: string, hour: number) {
   }
   if (style === "criativas") {
     const fun = profit > 0
-      ? ["Dois reais ou um lucro misterioso? 🤑", "O caixa está a sorrir hoje 😁", "Alguém chame os bombeiros, isto está a pegar fogo 🔥"]
-      : ["Calma, o dia ainda não acabou 💪", "Respira fundo, vamos dar a volta 🚀", "Hora de rever os anúncios 👀"];
+      ? ["Dois reais ou um lucro misterioso? 🤑", "O caixa está sorrindo hoje 😁", "Alguém chame os bombeiros, isto está pegando fogo 🔥"]
+      : ["Calma, o dia ainda não acabou 💪", "Respire fundo, vamos dar a volta 🚀", "Hora de rever os anúncios 👀"];
     const title = fun[hour % fun.length];
     return `<b>${title}</b>\n${profit >= 0 ? "Parabéns! Você teve" : "Até agora o dia está em"} <b>${m(profit)}</b> de lucro até às ${hh} · ${esc(ws.name)} 🎉`;
   }

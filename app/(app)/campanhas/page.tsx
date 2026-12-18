@@ -85,7 +85,7 @@ export default async function Meta({ searchParams }: { searchParams: Promise<Rec
         <div><h1>Meta</h1><div className="sub">Campanhas do Facebook e Instagram com as vendas reais do UtmCai</div></div>
       </div>
       {msg && <div className={"flash" + (msg.startsWith("e:") ? " e" : "")}>{msg.slice(msg.indexOf(":") + 1)}</div>}
-      {!ws.meta_access_token && <div className="flash e">Ligue o Meta Ads em <Link className="pos" href="/config">Configurações</Link> para ver e gerir as campanhas.</div>}
+      {!ws.meta_access_token && <div className="flash e">Conecte o Meta Ads em <Link className="pos" href="/config">Configurações</Link> para ver e gerenciar as campanhas.</div>}
 
       <div className="tabs" style={{ marginBottom: 14, display: "grid", gridTemplateColumns: "repeat(4,1fr)" }}>
         {(Object.keys(LV) as Level[]).map((k) => (

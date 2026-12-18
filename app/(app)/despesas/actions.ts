@@ -22,12 +22,12 @@ export async function saveExpense(fd: FormData) {
   const db = admin();
   const { error } = id ? await db.from("expenses").update(row).eq("id", id).eq("workspace_id", wsId) : await db.from("expenses").insert(row);
   if (error) return back(error.message, false);
-  back("Despesa guardada");
+  back("Despesa salva");
 }
 
 export async function deleteExpense(fd: FormData) {
   const wsId = String(fd.get("ws"));
   await assertCanEdit(wsId);
   await admin().from("expenses").delete().eq("id", String(fd.get("id"))).eq("workspace_id", wsId);
-  back("Despesa apagada");
+  back("Despesa excluída");
 }

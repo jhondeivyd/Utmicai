@@ -1,4 +1,4 @@
-// Avisos de venda no telemóvel (Web Push). As chaves ficam guardadas na base
+// Avisos de venda no celular (Web Push). As chaves ficam salvas na base
 // de dados, para não ser preciso mexer em variáveis de ambiente.
 import webpush from "web-push";
 import { admin } from "./supabase/admin";
@@ -26,7 +26,7 @@ export async function chavePublica() {
 }
 
 export async function guardarSubscricao(userId: string, wsId: string | null, sub: any) {
-  if (!sub?.endpoint) throw new Error("subscrição inválida");
+  if (!sub?.endpoint) throw new Error("inscrição inválida");
   const { error } = await admin().from("push_subs").upsert({
     endpoint: sub.endpoint,
     user_id: userId,
@@ -42,7 +42,7 @@ export async function apagarSubscricao(endpoint: string) {
   await admin().from("push_subs").delete().eq("endpoint", endpoint);
 }
 
-// Envia a quem tem acesso a este dashboard. Subscrições mortas são apagadas.
+// Envia a quem tem acesso a este dashboard. Inscrições mortas são excluídas.
 export async function avisarVenda(ws: any, titulo: string, texto: string) {
   const db = admin();
   const { data: membros } = await db.from("members").select("user_id").eq("workspace_id", ws.id);

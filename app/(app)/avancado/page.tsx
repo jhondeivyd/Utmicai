@@ -46,10 +46,10 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
 
   const cartaoApp = ctx.isAdmin ? (
         <div className="card form" id="appfb" style={{ marginTop: 14 }}>
-          <div className="card-h"><h2>App do Facebook (para o botão “Ligar com Facebook”)</h2>
+          <div className="card-h"><h2>App do Facebook (para o botão “Conectar com Facebook”)</h2>
             <span className={"badge " + (metaApp.id && metaApp.secret ? "b-approved" : "b-pending")}>{metaApp.id && metaApp.secret ? "Configurada" : "Por configurar"}</span></div>
           <p className="note">Crie uma app em developers.facebook.com (tipo “Empresa”, produto “Login do Facebook”) e cole aqui os dados. Depois, cada dashboard liga-se com um clique, sem copiar tokens.</p>
-          <CopyBox label="URL de redirecionamento válido — cole nas definições do Login do Facebook da sua app" value={`${app}/api/meta/callback`} />
+          <CopyBox label="URL de redirecionamento válido — cole nas configurações do Login do Facebook da sua app" value={`${app}/api/meta/callback`} />
           <form action={saveMetaApp} className="form">
             <div className="row2">
               <label>ID da App<input className="input" autoComplete="off" data-1p-ignore data-lpignore="true" name="meta_app_id" defaultValue={metaApp.id} placeholder="ex.: 1234567890123456" /></label>
@@ -59,7 +59,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
             <label>ID da configuração de Login para Empresas <span className="mut">• opcional</span>
               <input className="input" autoComplete="off" data-1p-ignore data-lpignore="true" name="meta_config_id" defaultValue={metaApp.cfg} placeholder="ex.: 1879033729913962" /></label>
             <p className="note">Se a sua app usa “Login do Facebook para Empresas”, cole aqui o ID da configuração. As permissões passam a vir dela e o acesso às contas não expira.</p>
-            <div className="inline"><SaveButton>Guardar App</SaveButton>
+            <div className="inline"><SaveButton>Salvar App</SaveButton>
               {metaApp.id && <label className="note inline"><input type="checkbox" name="clear_app" /> remover a app</label>}</div>
           </form>
         </div>
@@ -72,7 +72,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
       <div className="grid g-adv">
         <div className="card">
           <div className="card-h"><h2>Dashboards</h2></div>
-          <p className="note">Gerencie os seus dashboards. Cada um tem o seu fuso horário, moeda e ligações.</p>
+          <p className="note">Gerencie os seus dashboards. Cada um tem o seu fuso horário, moeda e conexões.</p>
           <div className="dash-list">
             {(wss || []).map((w: any) => (
               <div key={w.id} className={"dash-card" + (w.id === ctx.ws?.id ? " cur" : "")}>
@@ -90,7 +90,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
                   {manageable.some((m) => m.id === w.id) && <Link className="icon-btn" title="Editar" href={`/avancado?edit=${w.id}`}><Icon name="edit" size={15} /></Link>}
                   {(ctx.isAdmin || ctx.workspaces.find((x) => x.id === w.id)?.role === "owner") && (
                     <form action={deleteDashboard}><input type="hidden" name="id" value={w.id} />
-                      <ConfirmButton className="icon-btn" title="Apagar" msg={`Apagar o dashboard "${w.name}" e TODOS os dados dele (vendas, campanhas, regras)? Isto não se pode desfazer.`}><Icon name="trash" size={15} /></ConfirmButton>
+                      <ConfirmButton className="icon-btn" title="Excluir" msg={`Excluir o dashboard "${w.name}" e TODOS os dados dele (vendas, campanhas, regras)? Isto não se pode desfazer.`}><Icon name="trash" size={15} /></ConfirmButton>
                     </form>
                   )}
                 </div>
@@ -103,18 +103,18 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
 
         <div className="card">
           <div className="card-h"><h2>Colaboradores</h2></div>
-          <p className="note">Dê acesso a clientes ou à sua equipa. “Ver” só consulta; “Ver e configurar” também mexe em campanhas, regras e ligações.</p>
+          <p className="note">Dê acesso a clientes ou à sua equipa. “Ver” só consulta; “Ver e configurar” também mexe em campanhas, regras e conexões.</p>
           {manageable.length > 0 ? (
             <form action={addCollaborator} className="form" style={{ marginTop: 10 }}>
               <div className="row2">
                 <label>E-mail<input className="input" name="email" type="email" required /></label>
-                <label>Senha inicial <span className="note">(só se for um utilizador novo)</span><input className="input" name="password" type="text" autoComplete="new-password" data-1p-ignore data-lpignore="true" /></label>
+                <label>Senha inicial <span className="note">(só se for um usuário novo)</span><input className="input" name="password" type="text" autoComplete="new-password" data-1p-ignore data-lpignore="true" /></label>
               </div>
               <div className="row2">
                 <label>Dashboard<select className="input" name="ws" defaultValue={ctx.ws?.id}>{manageable.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
                 <label>Permissão<select className="input" name="role"><option value="viewer">Ver</option><option value="owner">Ver e configurar</option></select></label>
               </div>
-              <div><SaveButton aguarde="A criar…">Novo Colaborador</SaveButton></div>
+              <div><SaveButton aguarde="Criando…">Novo Colaborador</SaveButton></div>
             </form>
           ) : <p className="mut">Só o dono do dashboard pode adicionar colaboradores.</p>}
           <div className="collab-list">
@@ -133,7 +133,7 @@ export default async function Avancado({ searchParams }: { searchParams: Promise
         <div className="grid g-adv" style={{ marginTop: 14 }}>
           <div className="card form">
             <div className="card-h"><h2>Cadastro de contas</h2><span className={"badge " + (signupOpen ? "b-approved" : "b-pending")}>{signupOpen ? "Aberto" : "Fechado"}</span></div>
-            <p className="note">Com o cadastro aberto, qualquer pessoa com o link cria a sua conta grátis e pode ter até 3 dashboards próprios. Cada um só vê os seus dados.</p>
+            <p className="note">Com o cadastro aberto, qualquer pessoa com o link cria sua conta grátis e pode ter até 3 dashboards próprios. Cada um só vê os seus dados.</p>
             <CopyBox label="Link para enviar aos seus amigos" value={`${app}/cadastro`} />
             <form action={setSignup}><input type="hidden" name="open" value={signupOpen ? "0" : "1"} />
               <button className={signupOpen ? "btn btn-ghost" : "btn"}>{signupOpen ? "Fechar cadastro" : "Abrir cadastro"}</button></form>

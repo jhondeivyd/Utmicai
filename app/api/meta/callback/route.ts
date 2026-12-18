@@ -5,8 +5,8 @@ import { exchangeCode } from "@/lib/metaoauth";
 
 export const runtime = "nodejs";
 
-// Volta do Facebook: guarda o acesso no dashboard.
-// Dois caminhos: dentro do painel (cookie) ou por link de ligação (multilogin).
+// Volta do Facebook: salva o acesso no dashboard.
+// Dois caminhos: dentro do painel (cookie) ou por link de conexão (multilogin).
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
   const sp = req.nextUrl.searchParams;
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     porLink ? `${origin}/ligado?e=${encodeURIComponent(m)}`
             : `${origin}/integracoes?tab=anuncios&m=${encodeURIComponent((ok ? "ok:" : "e:") + m)}`);
 
-  if (sp.get("error")) return go(sp.get("error_description") || "Ligação cancelada no Facebook");
+  if (sp.get("error")) return go(sp.get("error_description") || "Conexão cancelada no Facebook");
   const code = sp.get("code");
   if (!code) return go("O Facebook não devolveu o código de acesso");
 
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
     wsId = link.workspace_id;
   } else {
     const [nonce, id] = state.split(".");
-    if (!nonce || !id || req.cookies.get("mstate")?.value !== nonce) return go("Ligação expirou. Tente outra vez.");
+    if (!nonce || !id || req.cookies.get("mstate")?.value !== nonce) return go("Conexão expirou. Tente outra vez.");
     const ctx = await getContext();
     if (!(ctx.isAdmin || ctx.workspaces.some((w) => w.id === id && w.role === "owner"))) return go("Sem permissão");
     wsId = id;
@@ -49,10 +49,10 @@ export async function GET(req: NextRequest) {
       await db.from("connect_links").update({ used_at: new Date().toISOString(), used_name: name }).eq("token", linkToken);
       return NextResponse.redirect(`${origin}/ligado?nome=${encodeURIComponent(name || "")}`);
     }
-    const res = NextResponse.redirect(`${origin}/integracoes?tab=anuncios&pick=1&m=${encodeURIComponent("ok:Facebook ligado" + (name ? ` — ${name}` : "") + ". Agora escolha as contas de anúncio.")}`);
+    const res = NextResponse.redirect(`${origin}/integracoes?tab=anuncios&pick=1&m=${encodeURIComponent("ok:Facebook conectado" + (name ? ` — ${name}` : "") + ". Agora escolha as contas de anúncio.")}`);
     res.cookies.delete("mstate");
     return res;
   } catch (e: any) {
-    return go(e?.message || "Não foi possível ligar ao Facebook");
+    return go(e?.message || "Não foi possível conectar ao Facebook");
   }
 }

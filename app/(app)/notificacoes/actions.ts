@@ -24,7 +24,7 @@ export async function saveNotify(fd: FormData) {
   if (fd.has("telegram_chat_id")) upd.telegram_chat_id = String(fd.get("telegram_chat_id") || "").trim() || null;
   const { error } = await admin().from("workspaces").update(upd).eq("id", wsId);
   if (error) return back(error.message, false);
-  back("Notificações guardadas");
+  back("Notificações salvas");
 }
 
 export async function testNotify(fd: FormData) {

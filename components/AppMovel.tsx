@@ -51,11 +51,11 @@ export default function AppMovel() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sub: sub.toJSON() })
       });
-      if (!r.ok) throw new Error((await r.json()).erro || "não deu para guardar");
+      if (!r.ok) throw new Error((await r.json()).erro || "não foi possível salvar");
       setEstado("ligado");
-      setRecado("Pronto. Vai receber um aviso a cada venda aprovada.");
+      setRecado("Pronto! Você vai receber um aviso a cada venda aprovada.");
     } catch (e: any) {
-      setRecado(e?.message || "Não deu para ligar os avisos.");
+      setRecado(e?.message || "Não foi possível ativar os avisos.");
     } finally { setATrabalhar(false); }
   };
 
@@ -80,9 +80,9 @@ export default function AppMovel() {
   return (
     <div className="card form" id="appmovel">
       <div className="card-h">
-        <h2>App no telemóvel</h2>
+        <h2>App no celular</h2>
         <span className={"badge " + (estado === "ligado" ? "b-approved" : "b-pending")}>
-          {estado === "ligado" ? "Avisos ligados" : "Avisos desligados"}
+          {estado === "ligado" ? "Avisos ativados" : "Avisos desativados"}
         </span>
       </div>
 
@@ -95,19 +95,19 @@ export default function AppMovel() {
             ? <div><button className="btn" onClick={instalar}>Instalar app</button></div>
             : <p className="note">
                 {iphone
-                  ? "No iPhone: toque no botão de partilha do Safari e escolha “Adicionar ao ecrã principal”. Só depois disso é que os avisos funcionam."
-                  : "No telemóvel abra este site no Chrome e use o menu ⋮ → “Adicionar ao ecrã principal”."}
+                  ? "No iPhone: toque no botão de compartilhar do Safari e escolha “Adicionar à Tela de Início”. Só depois disso os avisos funcionam."
+                  : "No celular abra este site no Chrome e use o menu ⋮ → “Adicionar à Tela de Início”."}
               </p>}
         </>
       )}
 
-      <p className="note">Receba um aviso no telemóvel a cada venda aprovada, mesmo com o UtmCai fechado.</p>
+      <p className="note">Receba um aviso no seu celular a cada venda aprovada, mesmo com o UtmCai fechado.</p>
 
       {estado === "sem-suporte" && <p className="note">Este navegador não suporta avisos.</p>}
-      {estado === "negado" && <p className="note">Os avisos foram bloqueados. Liberte-os nas definições do navegador para este site e volte aqui.</p>}
-      {estado === "desligado" && <div><button className="btn" onClick={ligar} disabled={aTrabalhar}>{aTrabalhar ? "A ligar…" : "Ativar avisos de venda"}</button></div>}
+      {estado === "negado" && <p className="note">Os avisos foram bloqueados. Liberte-os nas configurações do navegador para este site e volte aqui.</p>}
+      {estado === "desligado" && <div><button className="btn" onClick={ligar} disabled={aTrabalhar}>{aTrabalhar ? "Ativando…" : "Ativar avisos de venda"}</button></div>}
       {estado === "ligado" && <div className="inline">
-        <button className="btn btn-ghost" onClick={desligar} disabled={aTrabalhar}>{aTrabalhar ? "A desligar…" : "Desligar avisos neste aparelho"}</button>
+        <button className="btn btn-ghost" onClick={desligar} disabled={aTrabalhar}>{aTrabalhar ? "Desativando…" : "Desativar avisos neste dispositivo"}</button>
       </div>}
 
       {recado && <p className="note ok">{recado}</p>}

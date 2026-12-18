@@ -45,13 +45,13 @@ export async function saveRule(fd: FormData) {
 export async function toggleRule(fd: FormData) {
   const ctx = await assertCanEdit(String(fd.get("ws")));
   await admin().from("rules").update({ active: fd.get("to") === "on" }).eq("id", String(fd.get("id"))).eq("workspace_id", ctx.ws.id);
-  back(fd.get("to") === "on" ? "Regra ligada" : "Regra desligada");
+  back(fd.get("to") === "on" ? "Regra ativada" : "Regra desligada");
 }
 
 export async function deleteRule(fd: FormData) {
   const ctx = await assertCanEdit(String(fd.get("ws")));
   await admin().from("rules").delete().eq("id", String(fd.get("id"))).eq("workspace_id", ctx.ws.id);
-  back("Regra apagada");
+  back("Regra excluída");
 }
 
 export async function testRule(fd: FormData) {

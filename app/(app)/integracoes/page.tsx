@@ -19,7 +19,7 @@ function Secret({ name, label, set, hint }: { name: string; label: string; set: 
   return (
     <label>{label} {set ? <span className="ok">• definido</span> : <span className="mut">• vazio</span>}
       <input className="input" name={name} type="password" placeholder={set ? "deixe vazio para manter" : "cole aqui"} autoComplete="new-password" data-1p-ignore data-lpignore="true" />
-      {set && <span className="note"><input type="checkbox" name={`clear_${name}`} /> apagar</span>}
+      {set && <span className="note"><input type="checkbox" name={`clear_${name}`} /> excluir</span>}
       {hint && <span className="note">{hint}</span>}
     </label>
   );
@@ -56,7 +56,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
       {msg && <div className={"flash" + (msg.startsWith("e:") ? " e" : "")}>{msg.slice(msg.indexOf(":") + 1)}</div>}
       <div className="card" style={{ padding: "12px 16px", marginBottom: 14 }}>
         <b>{steps.every(Boolean) ? "Configuração COMPLETA!" : "Configuração em falta"}</b>
-        <div className="note">{steps[0] ? "✓ Meta Ads ligado" : "• Ligue o Meta Ads"} · {"✓ Webhooks prontos a usar"} · {steps[2] ? "✓ Pixel configurado" : "• Pixel por configurar (opcional)"}</div>
+        <div className="note">{steps[0] ? "✓ Meta Ads conectado" : "• Conecte o Meta Ads"} · {"✓ Webhooks prontos a usar"} · {steps[2] ? "✓ Pixel configurado" : "• Pixel por configurar (opcional)"}</div>
       </div>
       <div className="subtabs">
         {TABS.map(([k, l, ic]) => <Link key={k} href={`/integracoes?tab=${k}`} className={k === tab ? "on" : ""}><Icon name={ic} size={16} />{l}</Link>)}
@@ -64,7 +64,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
 
       {tab === "anuncios" && sp.link && (
         <div className="card form" style={{ marginBottom: 14, borderColor: "#3a3270" }}>
-          <h2>Link para ligar noutro navegador</h2>
+          <h2>Link para conectar em outro navegador</h2>
           <p className="note">Copie e abra este link <b>no navegador multilogin</b>, no perfil que tem a conta de anúncio. Lá entra no Facebook e autoriza. Depois volte aqui e atualize a página.</p>
           <CopyBox label="Válido durante 1 hora e só pode ser usado uma vez" value={`${app}/ligar/${sp.link}`} />
         </div>
@@ -74,34 +74,34 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
         <div className="grid g-adv">
           <div className="card form">
             <div className="card-h"><h2><span style={{ display: "inline-flex", verticalAlign: "-3px", marginRight: 6 }}><Icon name="meta" /></span>Conta do Facebook</h2>
-              <span className={"badge " + (accErr ? "b-refunded" : linked ? "b-approved" : "b-pending")}>{accErr ? "Com erro" : linked ? "Ligada" : "Não ligada"}</span></div>
+              <span className={"badge " + (accErr ? "b-refunded" : linked ? "b-approved" : "b-pending")}>{accErr ? "Com erro" : linked ? "Ligada" : "Não conectada"}</span></div>
             {!linked ? (
               <>
                 <p className="note">Clique no botão, entre com o seu Facebook e escolha as contas de anúncio. Não precisa de copiar nenhum token.</p>
                 {appId
                   ? <div className="grid" style={{ gap: 8 }}>
-                      <a className="btn btn-fb" href={`/api/meta/login?ws=${ws.id}`}><Icon name="meta" size={18} />Ligar com Facebook</a>
+                      <a className="btn btn-fb" href={`/api/meta/login?ws=${ws.id}`}><Icon name="meta" size={18} />Conectar com Facebook</a>
                       <form action={createConnectLink}>{H}<button className="btn btn-ghost" style={{ width: "100%", justifyContent: "center" }}><Icon name="copy" size={15} />Copiar link para navegador multilogin</button></form>
-                      <span className="note">Use o link quando a conta de anúncio estiver noutro navegador (multilogin / anti-detect) ou for de um colaborador.</span>
+                      <span className="note">Use o link quando a conta de anúncio estiver em outro navegador (multilogin / anti-detect) ou for de um colaborador.</span>
                     </div>
                   : !ctx.isAdmin
-                    ? <div className="flash e">O administrador ainda não ativou a ligação com o Facebook.</div>
+                    ? <div className="flash e">O administrador ainda não ativou a conexão com o Facebook.</div>
                     : <div className="flash">O botão de um clique precisa de uma App do Facebook, configurada em <Link className="pos" href="/avancado#appfb">Avançado</Link>. Enquanto não a tiver, use o <b>token do Business Manager</b> aqui em baixo — funciona igual e não caduca.</div>}
               </>
             ) : (
               <>
                 <div className="int-row">
-                  <div><b>{ws.meta_account_name || "Conta ligada"}</b>
-                    <div className="note">{expDays === null ? "Acesso sem prazo" : expDays > 7 ? `O acesso renova-se dentro de ${expDays} dias` : expDays > 0 ? `⚠️ O acesso termina em ${expDays} dia(s) — ligue outra vez` : "⚠️ O acesso expirou — ligue outra vez"}</div></div>
+                  <div><b>{ws.meta_account_name || "Conta conectada"}</b>
+                    <div className="note">{expDays === null ? "Acesso sem prazo" : expDays > 7 ? `O acesso renova em ${expDays} dias` : expDays > 0 ? `⚠️ O acesso termina em ${expDays} dia(s) — ligue outra vez` : "⚠️ O acesso expirou — ligue outra vez"}</div></div>
                   <div className="dash-act">
                     {appId && <>
-                      <a className="btn btn-ghost btn-sm" href={`/api/meta/login?ws=${ws.id}`}>Ligar outra vez</a>
+                      <a className="btn btn-ghost btn-sm" href={`/api/meta/login?ws=${ws.id}`}>Conectar novamente</a>
                       <form action={createConnectLink}>{H}<button className="btn btn-ghost btn-sm">Link p/ multilogin</button></form>
                     </>}
-                    <form action={disconnectMeta}>{H}<ConfirmButton className="btn btn-ghost btn-sm" msg="Desligar o Facebook deste dashboard? As campanhas deixam de atualizar.">Desligar</ConfirmButton></form>
+                    <form action={disconnectMeta}>{H}<ConfirmButton className="btn btn-ghost btn-sm" msg="Desconectar o Facebook deste dashboard? As campanhas vão parar de atualizar.">Desligar</ConfirmButton></form>
                   </div>
                 </div>
-                {expDays !== null && expDays <= 7 && appId && <div className="flash e">Carregue em “Ligar outra vez” para renovar o acesso por mais 60 dias.</div>}
+                {expDays !== null && expDays <= 7 && appId && <div className="flash e">Clique em “Conectar novamente” para renovar o acesso por mais 60 dias.</div>}
                 {!appId && <p className="note">Ligada por token do Business Manager. O botão de login e o link para multilogin só aparecem depois de haver uma App do Facebook configurada em <Link className="pos" href="/avancado#appfb">Avançado</Link>.</p>}
               </>
             )}
@@ -110,17 +110,17 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
                 <form action={saveSettings} className="form" style={{ marginTop: 8 }}>
                   {H}
                   <Secret name="meta_access_token" label="Token de acesso" set={linked}
-                    hint="Business Manager → Configurações → Usuários do sistema → escolha ou crie um utilizador → Gerar novo token → escolha uma app → marque ads_read e ads_management." />
-                  <label>Contas de anúncio (IDs) <span className="note">— pode deixar vazio: depois de guardar, aparece a lista para escolher</span>
+                    hint="Business Manager → Configurações → Usuários do sistema → escolha ou crie um usuário → Gerar novo token → escolha uma app → marque ads_read e ads_management." />
+                  <label>Contas de anúncio (IDs) <span className="note">— pode deixar vazio: depois de salvar, aparece a lista para escolher</span>
                     <input className="input" name="meta_ad_account_ids" defaultValue={ws.meta_ad_account_ids || ""} placeholder="act_123456789, act_987654321" autoComplete="off" data-1p-ignore data-lpignore="true" /></label>
-                  <div><SaveButton>Guardar token</SaveButton></div>
+                  <div><SaveButton>Salvar token</SaveButton></div>
                 </form>
               );
               return appId
                 ? <details style={{ marginTop: 6 }}><summary className="note">Avançado: usar um token colado à mão</summary>{tokenForm}</details>
                 : <div style={{ marginTop: 10, borderTop: "1px solid var(--line)", paddingTop: 12 }}>
                     <h2 style={{ fontSize: 14, margin: "0 0 2px" }}>Token do Business Manager</h2>
-                    <p className="note">Não precisa de criar app nem de confirmar telefone. O token do “utilizador do sistema” não caduca, e serve para cada Business Manager que tiver.</p>
+                    <p className="note">Não precisa de criar app nem de confirmar telefone. O token do “usuário do sistema” não caduca, e serve para cada Business Manager que tiver.</p>
                     {tokenForm}
                   </div>;
             })()}
@@ -129,8 +129,8 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
           <div className="card">
             <div className="card-h"><h2>Contas de Anúncio</h2>
               {linked && !sp.pick && <Link className="btn btn-ghost btn-sm" href="/integracoes?tab=anuncios&pick=1">Alterar</Link>}</div>
-            {!linked ? <p className="mut">Ligue a sua conta do Facebook para ver aqui as contas de anúncio.</p> : accErr ? (
-              <div className="flash e"><b>O Facebook recusou o pedido:</b> {accErr}<div className="note" style={{ marginTop: 6 }}>O token está guardado mas não dá acesso aos dados. Gere um token novo noutro Business Manager, ou carregue em “Desligar”.</div></div>
+            {!linked ? <p className="mut">Conecte sua conta do Facebook para ver aqui as contas de anúncio.</p> : accErr ? (
+              <div className="flash e"><b>O Facebook recusou o pedido:</b> {accErr}<div className="note" style={{ marginTop: 6 }}>O token está salvo mas não dá acesso aos dados. Gere um token novo em outro Business Manager, ou clique em “Desligar”.</div></div>
             ) : adAccounts ? (
               <form action={saveAccounts} className="form">
                 {H}
@@ -144,7 +144,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
                   ))}
                   {!adAccounts.length && <p className="mut">Esta conta do Facebook não tem contas de anúncio.</p>}
                 </div>
-                <SaveButton aguarde="A sincronizar…">Guardar e sincronizar</SaveButton>
+                <SaveButton aguarde="Sincronizando…">Salvar e sincronizar</SaveButton>
               </form>
             ) : (
               <>
@@ -176,7 +176,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
             <label>Mapeamento de campos (KashPay / genérico) <span className="note">— deixe vazio para detecção automática</span>
               <textarea className="input" autoComplete="off" name="generic_mapping" defaultValue={ws.generic_mapping ? JSON.stringify(ws.generic_mapping, null, 2) : ""}
                 placeholder={`{"external_id":"data.id","status":"data.status","amount":"data.amount","amount_divisor":100}`} /></label>
-            <div><SaveButton>Guardar</SaveButton></div>
+            <div><SaveButton>Salvar</SaveButton></div>
           </form>
           <div className="card" style={{ gridColumn: "1/-1" }}>
             <h2>Últimos webhooks recebidos</h2>
@@ -192,7 +192,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
             <CopyBox label="Código de UTMs do Facebook — Gestor de Anúncios → anúncio → Rastreamento → Parâmetros de URL" value={META_PARAMS} />
             <h2 style={{ marginTop: 10 }}>Scripts</h2>
             <CopyBox label="Script de UTMs — cole no <head> de todas as páginas (pré-sell, vendas, upsell)" value={`<script src="${app}/utmcai.js" data-ws="${ws.public_key}" async></script>`} />
-            <p className="note">O script guarda as UTMs do anúncio e passa-as para o link do checkout (Stripe, KashPay ou outro). Para testar, abra a sua página com <code>?utm_debug=1</code>.</p>
+            <p className="note">O script salva as UTMs do anúncio e passa-as para o link do checkout (Stripe, KashPay ou outro). Para testar, abra a sua página com <code>?utm_debug=1</code>.</p>
           </div>
           <div className="card">
             <h2>Gerar UTMs orgânicas</h2>
@@ -206,14 +206,14 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
         <form action={saveSettings} className="card form" style={{ maxWidth: 720 }}>
           {H}
           <h2>Pixel / API de Conversões</h2>
-          <p className="note">Com o Pixel ligado, o UtmCai envia cada venda aprovada ao Meta pela API de Conversões, para melhorar a otimização das campanhas.</p>
+          <p className="note">Com o Pixel conectado, o UtmCai envia cada venda aprovada ao Meta pela API de Conversões, para melhorar a otimização das campanhas.</p>
           <div className="row2">
             <label>Pixel ID<input className="input" autoComplete="off" data-1p-ignore data-lpignore="true" name="pixel_id" defaultValue={ws.pixel_id || ""} /></label>
-            <label>Test Event Code (opcional)<input className="input" autoComplete="off" data-1p-ignore data-lpignore="true" name="capi_test_event_code" defaultValue={ws.capi_test_event_code || ""} placeholder="TEST1234 — apague depois de testar" /></label>
+            <label>Test Event Code (opcional)<input className="input" autoComplete="off" data-1p-ignore data-lpignore="true" name="capi_test_event_code" defaultValue={ws.capi_test_event_code || ""} placeholder="TEST1234 — exclua depois de testar" /></label>
           </div>
           <Secret name="capi_token" label="Token da API de Conversões" set={!!ws.capi_token} hint="Gerenciador de Eventos → Pixel → Configurações → Gerar token de acesso." />
           <p className="note warn">Se o checkout também envia Purchase pelo Pixel dele, deixe só um dos dois a enviar, para não contar a venda duas vezes.</p>
-          <div><SaveButton>Guardar</SaveButton></div>
+          <div><SaveButton>Salvar</SaveButton></div>
         </form>
       )}
 

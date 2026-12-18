@@ -33,9 +33,9 @@ export async function saveDashboard(fd: FormData) {
     if (!w || !(ctx.isAdmin || w.role === "owner")) return back("Sem permissão para editar este dashboard", false);
     const { error } = await db.from("workspaces").update(row).eq("id", id);
     if (error) return back(error.message, false);
-    return back("Dashboard guardado");
+    return back("Dashboard salvo");
   }
-  // utilizadores normais (contas de teste) podem criar até 3 dashboards próprios
+  // usuários normais (contas de teste) podem criar até 3 dashboards próprios
   if (!ctx.isAdmin && ctx.workspaces.filter((w) => w.role === "owner").length >= 3) return back("Limite de 3 dashboards por conta durante o período de testes", false);
   const { data, error } = await db.from("workspaces").insert({ ...row, created_by: ctx.user.id }).select("id").single();
   if (error) return back(error.message, false);
@@ -44,17 +44,17 @@ export async function saveDashboard(fd: FormData) {
     if (e2) { await db.from("workspaces").delete().eq("id", data.id); return back(e2.message, false); }
   }
   (await cookies()).set("ws", data.id, { path: "/", maxAge: 31536000, sameSite: "lax" });
-  redirect(`/integracoes?m=${encodeURIComponent("ok:Dashboard criado — agora ligue o Meta Ads e os checkouts")}`);
+  redirect(`/integracoes?m=${encodeURIComponent("ok:Dashboard criado — agora conecte o Meta Ads e os checkouts")}`);
 }
 
 export async function deleteDashboard(fd: FormData) {
   const ctx = await getContext();
   const id = String(fd.get("id"));
   const w = ctx.workspaces.find((x) => x.id === id);
-  if (!ctx.isAdmin && w?.role !== "owner") return back("Sem permissão para apagar este dashboard", false);
+  if (!ctx.isAdmin && w?.role !== "owner") return back("Sem permissão para excluir este dashboard", false);
   const { error } = await admin().from("workspaces").delete().eq("id", id);
   if (error) return back(error.message, false);
-  back("Dashboard apagado");
+  back("Dashboard excluído");
 }
 
 async function canManage(wsId: string) {
@@ -75,7 +75,7 @@ export async function addCollaborator(fd: FormData) {
   const { data: prof } = await db.from("profiles").select("user_id").eq("email", email).maybeSingle();
   let userId = prof?.user_id;
   if (!userId) {
-    if (password.length < 8) return back("Para um utilizador novo, defina uma senha com pelo menos 8 caracteres", false);
+    if (password.length < 8) return back("Para um usuário novo, defina uma senha com pelo menos 8 caracteres", false);
     const { data, error } = await db.auth.admin.createUser({ email, password, email_confirm: true });
     if (error) return back(error.message, false);
     userId = data.user.id;
@@ -120,5 +120,5 @@ export async function saveMetaApp(fd: FormData) {
   if (!rows.length) return back("Preencha o ID da App (e a Chave secreta, na primeira vez)", false);
   const { error } = await db.from("app_settings").upsert(rows);
   if (error) return back(error.message, false);
-  back("App do Facebook guardada — já pode usar o botão Ligar com Facebook");
+  back("App do Facebook salva — já pode usar o botão Conectar com Facebook");
 }

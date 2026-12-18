@@ -11,7 +11,7 @@ export async function saveProfile(fd: FormData) {
   const full_name = String(fd.get("full_name") || "").trim() || null;
   const { error } = await admin().from("profiles").update({ full_name }).eq("user_id", ctx.user.id);
   if (error) return back(error.message, false);
-  back("Dados guardados");
+  back("Dados salvos");
 }
 
 export async function changePassword(fd: FormData) {

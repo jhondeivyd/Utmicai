@@ -16,8 +16,8 @@ export default async function MinhaConta({ searchParams }: { searchParams: Promi
             <label>Nome<input className="input" name="full_name" defaultValue={ctx.fullName || ""} placeholder="O seu nome" /></label>
             <label>E-mail<input className="input" value={ctx.user.email || ""} readOnly /></label>
           </div>
-          <label>Tipo de acesso<input className="input" value={ctx.isAdmin ? "Administrador" : "Utilizador"} readOnly /></label>
-          <div><SaveButton>Guardar</SaveButton></div>
+          <label>Tipo de acesso<input className="input" value={ctx.isAdmin ? "Administrador" : "Usuário"} readOnly /></label>
+          <div><SaveButton>Salvar</SaveButton></div>
         </form>
         <form action={changePassword} className="card form">
           <h2>Trocar senha</h2>

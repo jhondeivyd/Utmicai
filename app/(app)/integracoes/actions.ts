@@ -26,7 +26,7 @@ export async function saveSettings(fd: FormData) {
     if (!raw) upd.generic_mapping = null;
     else { try { upd.generic_mapping = JSON.parse(raw); } catch { return back("Mapeamento não é um JSON válido", false); } }
   }
-  // um token só é guardado depois de se provar que funciona
+  // um token só é salvo depois de se provar que funciona
   if (upd.meta_access_token) {
     try {
       const contas = await listAdAccounts(upd.meta_access_token);
@@ -36,12 +36,12 @@ export async function saveSettings(fd: FormData) {
       if (e1) return back(e1.message, false);
       return back(`Token válido — ${contas.length} conta(s) de anúncio encontrada(s). Escolha ao lado quais quer acompanhar.`);
     } catch (e: any) {
-      return back(`O Facebook recusou este token: ${e?.message || "erro desconhecido"}. Nada foi guardado.`, false);
+      return back(`O Facebook recusou este token: ${e?.message || "erro desconhecido"}. Nada foi salvo.`, false);
     }
   }
   const { error } = await admin().from("workspaces").update(upd).eq("id", wsId);
   if (error) return back(error.message, false);
-  back("Configurações guardadas");
+  back("Configurações salvas");
 }
 
 export async function testTelegram(fd: FormData) {
@@ -101,7 +101,7 @@ export async function disconnectMeta(fd: FormData) {
   back("Facebook desligado deste dashboard");
 }
 
-// Gera um link de ligação para abrir noutro navegador (multilogin)
+// Gera um link de conexão para abrir em outro navegador (multilogin)
 export async function createConnectLink(fd: FormData) {
   const back = mkBack(fd);
   const wsId = String(fd.get("ws"));
