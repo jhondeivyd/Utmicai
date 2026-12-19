@@ -349,13 +349,18 @@ button[aria-busy="true"]{cursor:progress;opacity:.75}
 /* quadros do painel */
 .tile-grid .bloco{min-width:0;display:flex;flex-direction:column}
 .tile-grid .bloco > *{flex:1;min-height:0;height:100%}
+/* a barrinha e a alça não esticam: só o conteúdo é que enche o quadro */
+.tile-grid .bloco > .bloco-barra{flex:none;height:auto}
+.tile-grid .bloco > .bloco-alca{flex:none;height:22px}
 .bloco.em-edicao{position:relative;border:1px dashed var(--line2);border-radius:14px;padding:6px;background:var(--panel2);cursor:grab}
 .bloco.em-edicao:hover{border-color:var(--brand)}
 .bloco.a-arrastar{opacity:.45}
 .bloco.a-esticar{border-color:var(--brand);border-style:solid;cursor:nwse-resize}
 .bloco-corpo{flex:1;min-height:0;pointer-events:none;display:flex;flex-direction:column}
 .bloco-corpo > *{flex:1;min-height:0;height:100%}
-.bloco-medida{font-size:10.5px;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:1px 5px}
+.bloco-medida{font-size:11px;color:var(--mut);background:var(--panel3);border:1px solid var(--line2);border-radius:6px;
+  padding:3px 7px;cursor:pointer;font-weight:700;min-width:24px}
+.bloco-medida:hover{border-color:var(--brand);color:var(--text)}
 .bloco-alca{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;border-radius:0 0 12px 0;
   background:linear-gradient(135deg,transparent 48%,var(--line2) 48%,var(--line2) 58%,transparent 58%,transparent 68%,var(--line2) 68%,var(--line2) 78%,transparent 78%);
   touch-action:none}
@@ -406,3 +411,5 @@ input,select,textarea{font-size:16px}
 
 .titulo-linha{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
 .titulo-linha h1{margin:0}
+
+.bloco-alca{z-index:3;width:26px;height:26px}

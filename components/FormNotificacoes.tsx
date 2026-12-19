@@ -76,7 +76,7 @@ export default function FormNotificacoes({ wsId, nome, moeda, inicial, acao }: P
 
           <h2 style={{ marginTop: 6 }}>Prévia do aviso</h2>
           <div className="preview"><div className="ic"><Logo size={18} /></div><div>
-            <b>🔁 Assinatura · 3ª cobrança{v.dashname ? ` · ${nome}` : ""}</b>
+            <b>🔂 Venda aprovada!{v.dashname ? ` | ${nome}` : ""}</b>
             <div className="note">
               {v.value === "comissao" ? "Comissão" : "Valor"}: {dinheiro(84.9)}
               {v.product ? " · App Espião" : ""}

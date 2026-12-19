@@ -4,6 +4,25 @@ export type Novidade = { data: string; titulo: string; itens: string[] };
 export const NOVIDADES: Novidade[] = [
   {
     data: "2026-12-19",
+    titulo: "Vendas novas separadas das assinaturas",
+    itens: [
+      "Quadro \"Vendas aprovadas\": só quem comprou agora, vindo das campanhas.",
+      "Quadro \"Assinaturas\": só as cobranças de quem já era cliente.",
+      "Assim dá para ver a venda real do dia antes de subir orçamento.",
+      "O faturamento agora mostra o bruto em cima e o líquido embaixo.",
+    ],
+  },
+  {
+    data: "2026-12-19",
+    titulo: "Aviso de venda mais curto",
+    itens: [
+      "Agora chega só \"Venda aprovada!\" com a bandeira do dashboard, numa linha só.",
+      "Venda nova, mesmo sendo a 1ª cobrança de uma assinatura, é Venda aprovada.",
+      "Só a renovação de uma assinatura antiga leva o 🔂 na frente.",
+    ],
+  },
+  {
+    data: "2026-12-19",
     titulo: "Moeda convertida pela cotação do dia",
     itens: [
       "Tudo aparece na moeda do dashboard: vendas, gastos, lucro e a tela de Pedidos.",

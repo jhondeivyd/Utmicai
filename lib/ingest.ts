@@ -147,15 +147,15 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
     const n = notifyOf(ws);
     if (!saved.notified_at && n.approved) {
       const liquido = await netOf(ws, saved);
-      const assina = !!saved.subscription_id || tipo !== "venda";
-      const titulo = assina
-        ? `🔁 Assinatura${parcela ? ` · ${parcela}ª cobrança` : ""}${n.dashname ? ` · ${ws.name}` : ""}`
-        : `💰 Venda aprovada!${n.dashname ? ` · ${ws.name}` : ""}`;
+      // título curto: venda nova (mesmo que seja a 1ª cobrança de uma assinatura) é só
+      // "Venda aprovada!". Só a renovação de uma assinatura antiga leva o 🔂.
+      const renovacao = tipo === "renovacao";
+      const titulo = `${renovacao ? "🔂 " : ""}Venda aprovada!${n.dashname ? ` | ${ws.name}` : ""}`;
       await avisarVenda(ws, titulo, corpoDoAviso(ws, saved, liquido)).catch(() => {});
       await db.from("sales").update({ notified_at: new Date().toISOString() }).eq("id", saved.id);
     }
   } else if (saved.status === "pending" && !existing && notifyOf(ws).pending) {
-    await avisarVenda(ws, `⏳ Venda pendente${notifyOf(ws).dashname ? ` · ${ws.name}` : ""}`,
+    await avisarVenda(ws, `⏳ Venda pendente${notifyOf(ws).dashname ? ` | ${ws.name}` : ""}`,
       corpoDoAviso(ws, saved, await netOf(ws, saved))).catch(() => {});
   }
   return { id: saved.id, status: saved.status, tracked: !!(saved.utm_source || saved.utm_campaign), click: !!click };

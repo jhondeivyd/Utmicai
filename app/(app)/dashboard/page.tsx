@@ -64,6 +64,12 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
   });
   const totalTipos = porTipo.reduce((a, x) => a + x.valor, 0);
   const recorrente = porTipo.filter((x) => x.k !== "venda").reduce((a, x) => a + x.valor, 0);
+
+  // venda nova = avulsa + 1ª cobrança de assinatura (gente que comprou agora, vinda das campanhas)
+  // renovação  = quem já tinha comprado e só pagou mais um mês
+  const novasQ = porTipo.filter((x) => x.k !== "renovacao");
+  const vendasNovas = { n: novasQ.reduce((a, x) => a + x.n, 0), valor: novasQ.reduce((a, x) => a + x.valor, 0) };
+  const renovacoes = porTipo.find((x) => x.k === "renovacao") || { n: 0, valor: 0 };
   const byMethod = groupCount(sales, (s) => METHOD_LABEL[s.payment_method] || "Não informado");
   const bySource = groupCount(sales, (s) => s.utm_source || "Sem rastreio");
   const days: string[] = [];
@@ -80,9 +86,12 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
 
 
   const blocos: Bloco[] = [
-    { key: "faturamento", label: gross ? "Faturamento total" : "Faturamento líquido", node: gross
-      ? <Tile hero label="Faturamento total" value={m(t.revenue, "money")} sub={`Líquido ${m(t.net, "money")}`} tip="Valor bruto pago pelos clientes nas vendas aprovadas" />
-      : <Tile hero label="Faturamento líquido" value={m(t.net, "money")} sub={`Bruto ${m(t.revenue, "money")}`} tip="Faturamento das vendas aprovadas menos impostos e taxas" /> },
+    { key: "faturamento", label: "Faturamento bruto", node:
+      <Tile hero label="Faturamento bruto" value={m(t.revenue, "money")} sub={`Líquido ${m(t.net, "money")}`} tip="Valor bruto pago pelos clientes nas vendas aprovadas. O líquido é esse valor menos impostos e taxas." /> },
+    { key: "vendas_novas", label: "Vendas aprovadas", node:
+      <Tile label="Vendas aprovadas" value={m(vendasNovas.valor, "money")} sub={`${vendasNovas.n} venda${vendasNovas.n === 1 ? "" : "s"} · gente nova`} tip="Vendas avulsas e primeiras cobranças de assinatura: quem comprou agora, vindo das campanhas. Não entra aqui quem só pagou mais um mês." /> },
+    { key: "assinaturas", label: "Assinaturas", node:
+      <Tile label="Assinaturas" value={m(renovacoes.valor, "money")} sub={`${renovacoes.n} renovaç${renovacoes.n === 1 ? "ão" : "ões"} · já eram clientes`} tip="Cobranças mensais de quem já tinha comprado antes. Dinheiro que entra sozinho, sem anúncio novo." /> },
     { key: "gasto", label: "Gastos com anúncios", node: <Tile label="Gastos com anúncios" value={m(t.spend, "money")} /> },
     { key: "roas", label: "ROAS", node: <Tile label="ROAS" value={t.spend ? m(t.roas, "x") : "0,00"} tone={t.spend ? (t.roas >= 1 ? "pos" : "neg") : ""} tip="Faturamento ÷ gasto" /> },
     { key: "lucro", label: "Lucro", node: <Tile label="Lucro" value={m(t.profit, "money")} tone={tone(t.profit)} tip="Faturamento líquido − gasto − custos de produto − despesas adicionais" /> },

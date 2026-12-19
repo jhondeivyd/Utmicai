@@ -83,12 +83,11 @@ export const NOTIFY_DEFAULT = { pending: false, approved: true, value: "comissao
 export const notifyOf = (ws: any) => ({ ...NOTIFY_DEFAULT, ...(ws?.notify || {}) });
 
 // Mensagem de venda (aprovada ou pendente), conforme as opções em Notificações
-// "💰 Venda aprovada!" ou "🔁 Assinatura · 3ª cobrança"
+// Venda nova: "Venda aprovada!". Renovação de assinatura antiga: "🔂 Venda aprovada!"
 function cabecalho(sale: any, pend: boolean) {
   if (pend) return "⏳ <b>Venda pendente</b>";
-  const assina = !!sale.subscription_id || (sale.tipo && sale.tipo !== "venda");
-  if (!assina) return "💰 <b>Venda aprovada!</b>";
-  return `🔁 <b>Assinatura${sale.parcela ? ` · ${sale.parcela}ª cobrança` : ""}</b>`;
+  const renovacao = sale.tipo === "renovacao";
+  return `${renovacao ? "🔂 " : ""}<b>Venda aprovada!</b>`;
 }
 
 export function saleMessage(ws: any, sale: any, net?: number) {

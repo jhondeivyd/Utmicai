@@ -140,6 +140,24 @@ export default function PainelEditavel(
     window.addEventListener("pointercancel", soltar);
   };
 
+  // toque no "2x1" muda a largura: 1 -> 2 -> 3 -> 4 -> 1
+  const proximaLargura = (k: string) => {
+    const g = grade.current;
+    const colunas = g ? (getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length || 1) : 4;
+    setTamanhos((t) => {
+      const [c, r] = t[k] || [1, 1];
+      return { ...t, [k]: [c >= colunas ? 1 : c + 1, r] };
+    });
+  };
+
+  // toque no "x1" muda a altura: 1 -> 2 -> 3 -> 1
+  const proximaAltura = (k: string) => {
+    setTamanhos((t) => {
+      const [c, r] = t[k] || [1, 1];
+      return { ...t, [k]: [c, r >= 3 ? 1 : r + 1] };
+    });
+  };
+
   const reporTudo = () => {
     const t: Tamanhos = {};
     for (const b of blocos) t[b.key] = [b.span ? 2 : 1, b.alto ? 2 : 1];
@@ -168,7 +186,7 @@ export default function PainelEditavel(
         <div className="editar-barra">
           <div>
             <b>Editando o painel</b>
-            <div className="note">Segure a barrinha ⠿ do quadro e arraste para onde quiser. Puxe o canto de baixo para mudar o tamanho. O ✕ tira do painel.</div>
+            <div className="note">Segure a barrinha ⠿ e arraste. Toque nos números para mudar largura e altura, ou puxe o canto de baixo. O ✕ tira do painel.</div>
           </div>
           <div className="inline">
             <button className="btn btn-ghost btn-sm" onClick={reporTudo}>Repor tudo</button>
@@ -213,7 +231,8 @@ export default function PainelEditavel(
                   <span className="bloco-nome">{b.label}</span>
                 </span>
                 <span className="inline">
-                  <span className="bloco-medida">{c}×{r}</span>
+                  <button className="bloco-medida" onClick={() => proximaLargura(k)} title="Toque para mudar a largura">{c}</button>
+                  <button className="bloco-medida" onClick={() => proximaAltura(k)} title="Toque para mudar a altura">×{r}</button>
                   <button className="bloco-bt bloco-x" onClick={() => setLista(lista.filter((x) => x !== k))} title="Tirar do painel">✕</button>
                 </span>
               </div>
