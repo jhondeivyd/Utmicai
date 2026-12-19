@@ -43,10 +43,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<R
   return (
     <>
       <div className="top">
-        <div className="titulo-linha">
-          <h1>Vendas</h1>
-          {cotacao && <span className="nota-cotacao">em {moedaPainel} · cotação de {cotacao.dia.split("-").reverse().slice(0, 2).join("/")}</span>}
-        </div>
+        <h1>Vendas</h1>
         <RangeBar base="/vendas" p={r.p} from={r.from} to={r.to} extra={extra} />
       </div>
       <div className="tabs" style={{ marginBottom: 12 }}>

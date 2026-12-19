@@ -186,14 +186,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
   return (
     <>
       <div className="top">
-        <div className="titulo-linha">
-          <h1>Resumo</h1>
-          {all.cotacao && (
-            <span className="nota-cotacao" title={`Vendas e gastos em outra moeda convertidos para ${cur} pela cotação de ${all.cotacao.dia.split("-").reverse().slice(0, 2).join("/")}`}>
-              em {cur} · cotação de {all.cotacao.dia.split("-").reverse().slice(0, 2).join("/")}
-            </span>
-          )}
-        </div>
+        <h1>Resumo</h1>
         <div className="inline">
           <span className="updated">{lastSync === null ? "Meta nunca sincronizado" : lastSync < 2 ? "Atualizado agora mesmo" : `Atualizado há ${lastSync < 60 ? lastSync + " min" : Math.round(lastSync / 60) + " h"}`}</span>
           {ctx.canEdit && ws.meta_access_token && (

@@ -422,8 +422,10 @@ input,select,textarea{font-size:16px}
   .appbar-u{flex:none;margin-right:-4px}
   .avatar{width:40px;height:40px;font-size:13.5px;flex:none}
 
-  /* o botão desce junto com o "Atualizado há..." mas encosta na direita */
-  .top{align-items:flex-start;row-gap:10px}
-  .top .inline{margin-left:auto;justify-content:flex-end;flex:none}
-  .top .btn{min-height:44px;padding:0 18px}
+  /* título à esquerda e Atualizar à direita, na mesma linha */
+  .top{flex-wrap:nowrap;align-items:center;gap:8px}
+  .top h1{flex:none}
+  .top .inline{margin-left:auto;justify-content:flex-end;flex:none;gap:8px}
+  .top .updated{font-size:11px;white-space:nowrap}
+  .top .btn{min-height:42px;padding:0 16px;flex:none}
 }
