@@ -3,6 +3,7 @@ import { getContext } from "@/lib/session";
 import Nav from "@/components/Nav";
 import NavMovel from "@/components/NavMovel";
 import AvisoPush from "@/components/AvisoPush";
+import SemZoom from "@/components/SemZoom";
 import Icon, { Logo } from "@/components/Icon";
 import { logout } from "../login/actions";
 
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
+      <SemZoom />
       <AvisoPush />
       <NavMovel list={ctx.workspaces} current={ctx.ws?.id} isAdmin={ctx.isAdmin} nome={who} papel={papel} sair={botaoSair} />
     </div>

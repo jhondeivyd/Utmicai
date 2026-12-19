@@ -86,7 +86,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
     { key: "gasto", label: "Gastos com anúncios", node: <Tile label="Gastos com anúncios" value={m(t.spend, "money")} /> },
     { key: "roas", label: "ROAS", node: <Tile label="ROAS" value={t.spend ? m(t.roas, "x") : "0,00"} tone={t.spend ? (t.roas >= 1 ? "pos" : "neg") : ""} tip="Faturamento ÷ gasto" /> },
     { key: "lucro", label: "Lucro", node: <Tile label="Lucro" value={m(t.profit, "money")} tone={tone(t.profit)} tip="Faturamento líquido − gasto − custos de produto − despesas adicionais" /> },
-    { key: "produtos", label: "Vendas por produto", span: true, alto: true, node: (
+    { key: "produtos", label: "Vendas por produto", span: true, node: (
       <div className="card" style={{ height: "100%" }}>
         <h2>Vendas por produto <span className="info" title="Vendas aprovadas no período">ⓘ</span></h2>
         {byProduct.length ? <HBars rows={byProduct} currency={cur} /> : <div className="empty">Nenhuma venda por aqui</div>}
@@ -201,6 +201,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
       <PainelEditavel
         blocos={blocos}
         ordem={Array.isArray(ws.layout?.ordem) ? ws.layout.ordem : null}
+        tam={ws.layout?.tam && typeof ws.layout.tam === "object" ? ws.layout.tam : null}
         podeEditar={ctx.canEdit}
         salvar={salvarLayout.bind(null, ws.id)}
       />

@@ -3,6 +3,23 @@ export type Novidade = { data: string; titulo: string; itens: string[] };
 
 export const NOVIDADES: Novidade[] = [
   {
+    data: "2026-12-19",
+    titulo: "Tela travada no celular",
+    itens: [
+      "Acabou o zoom sem querer com dois dedos ou toque duplo.",
+      "A barra de baixo ficou parada: agora só o meio da tela rola.",
+    ],
+  },
+  {
+    data: "2026-12-18",
+    titulo: "Arrastar e esticar os quadros",
+    itens: [
+      "Agora o quadro vai para onde você arrastar, sem setas.",
+      "Puxe o canto de baixo para deixar o quadro maior ou menor.",
+      "O tamanho fica salvo junto com a ordem do painel.",
+    ],
+  },
+  {
     data: "2026-12-18",
     titulo: "Painel que você monta do seu jeito",
     itens: [

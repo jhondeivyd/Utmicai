@@ -13,8 +13,8 @@ export async function syncNow(fd: FormData) {
 }
 
 // Ordem e quais quadros aparecem no painel, por dashboard
-export async function salvarLayout(wsId: string, ordem: string[]) {
+export async function salvarLayout(wsId: string, ordem: string[], tam: Record<string, [number, number]>) {
   await assertCanEdit(wsId);
-  await admin().from("workspaces").update({ layout: { ordem } }).eq("id", wsId);
+  await admin().from("workspaces").update({ layout: { ordem, tam } }).eq("id", wsId);
   revalidatePath("/dashboard");
 }

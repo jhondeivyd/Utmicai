@@ -327,10 +327,6 @@ button[aria-busy="true"]{cursor:progress;opacity:.75}
 .chip{background:var(--panel3);border:1px solid var(--line2);color:var(--text);border-radius:999px;
   padding:7px 12px;font-size:12.5px;cursor:pointer}
 .chip:hover{border-color:var(--brand);color:#fff}
-.tile-grid .bloco{display:contents}
-.tile-grid.editando .bloco{display:block}
-.tile-grid.editando .span2{grid-column:span 2}
-.tile-grid.editando .row2{grid-row:span 2}
 .bloco.em-edicao{border:1px dashed var(--line2);border-radius:14px;padding:6px;background:var(--panel2);cursor:grab}
 .bloco.em-edicao:hover{border-color:var(--brand)}
 .bloco-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px}
@@ -339,8 +335,8 @@ button[aria-busy="true"]{cursor:progress;opacity:.75}
   width:26px;height:26px;line-height:1;cursor:pointer;font-size:12px}
 .bloco-bt:hover{border-color:var(--brand)}
 .bloco-x:hover{border-color:#ff6b81;color:#ff6b81}
-.bloco-corpo{pointer-events:none}
-@media(max-width:600px){.tile-grid.editando .span2{grid-column:auto}.tile-grid.editando .row2{grid-row:auto}}
+
+
 
 /* novidades */
 .ponto-novo{width:7px;height:7px;border-radius:50%;background:#ff6b81;margin-left:6px;flex:none}
@@ -349,3 +345,37 @@ button[aria-busy="true"]{cursor:progress;opacity:.75}
 .novidade h2{margin:4px 0 8px;font-size:16px}
 .novidade ul{margin:0;padding-left:18px;color:var(--mut);font-size:13.5px;line-height:1.6}
 .novidade li{margin-bottom:4px}
+
+/* quadros do painel */
+.tile-grid .bloco{min-width:0;display:flex;flex-direction:column}
+.tile-grid .bloco > *{flex:1;min-height:0;height:100%}
+.bloco.em-edicao{position:relative;border:1px dashed var(--line2);border-radius:14px;padding:6px;background:var(--panel2);cursor:grab}
+.bloco.em-edicao:hover{border-color:var(--brand)}
+.bloco.a-arrastar{opacity:.45}
+.bloco.a-esticar{border-color:var(--brand);border-style:solid;cursor:nwse-resize}
+.bloco-corpo{flex:1;min-height:0;pointer-events:none;display:flex;flex-direction:column}
+.bloco-corpo > *{flex:1;min-height:0;height:100%}
+.bloco-medida{font-size:10.5px;color:var(--mut);border:1px solid var(--line2);border-radius:6px;padding:1px 5px}
+.bloco-alca{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;border-radius:0 0 12px 0;
+  background:linear-gradient(135deg,transparent 48%,var(--line2) 48%,var(--line2) 58%,transparent 58%,transparent 68%,var(--line2) 68%,var(--line2) 78%,transparent 78%);
+  touch-action:none}
+.bloco.em-edicao:hover .bloco-alca{background:linear-gradient(135deg,transparent 48%,var(--brand) 48%,var(--brand) 58%,transparent 58%,transparent 68%,var(--brand) 68%,var(--brand) 78%,transparent 78%)}
+@media(max-width:600px){.tile-grid .bloco{grid-column:auto !important}}
+
+/* tela fixa no celular: sem zoom de dois dedos nem arrasto para os lados */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior:none}
+body{touch-action:pan-y;-webkit-touch-callout:none}
+.tile-grid,.card,.tile{max-width:100%}
+input,select,textarea{font-size:16px}
+
+/* no celular a janela nao rola: rola so o meio, para a barra de baixo nunca sair do lugar */
+@media(max-width:820px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;width:100%}
+  .shell{height:100vh;height:100dvh;overflow:hidden}
+  .main-wrap{height:100%;min-height:0;overflow:hidden}
+  .appbar{flex:none;position:static}
+  .main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .tabbar{position:fixed;bottom:0;transform:translateZ(0);will-change:auto}
+  .gaveta-fundo{position:fixed;inset:0}
+}
