@@ -65,6 +65,13 @@ export async function fetchInsights(token: string, act: string, since: string, u
 }
 
 // ---------- campanhas / conjuntos / anúncios ----------
+export async function contaMoeda(token: string, act: string): Promise<string | null> {
+  try {
+    const j = await graphGet(`${GRAPH()}/${act}?fields=currency&access_token=${token}`);
+    return j?.currency ? String(j.currency).toUpperCase() : null;
+  } catch { return null; }
+}
+
 export async function fetchEntities(token: string, act: string, currency: string) {
   const div = ZERO_DEC.has((currency || "").toUpperCase()) ? 1 : 100;
   const money = (v: any) => (v === undefined || v === null || v === "" ? null : Number(v) / div);
@@ -94,16 +101,25 @@ export async function syncWorkspace(ws: any, days = 3) {
   const since = ymd(new Date(Date.now() - (days - 1) * 864e5), ws.timezone || "America/Sao_Paulo");
   let nIns = 0, nEnt = 0;
   const errors: string[] = [];
-  for (const act of accountIds(ws)) {
+
+  // a estrutura das campanhas muda pouco: só a puxamos de meia em meia hora
+  const ultimaEstrutura = ws.meta_entities_sync_at ? Date.parse(ws.meta_entities_sync_at) : 0;
+  const puxarEstrutura = !ultimaEstrutura || Date.now() - ultimaEstrutura > 30 * 60e3;
+
+  await Promise.all(accountIds(ws).map(async (act: string) => {
     try {
-      const [ins, ents] = await Promise.all([
+      const [moeda, ins, ents] = await Promise.all([
+        contaMoeda(ws.meta_access_token, act),
         fetchInsights(ws.meta_access_token, act, since, until),
-        fetchEntities(ws.meta_access_token, act, ws.currency)
+        puxarEstrutura
+          ? fetchEntities(ws.meta_access_token, act, (ws.currency || "BRL").toUpperCase())
+          : Promise.resolve([] as any[])
       ]);
+      const moedaDaConta = moeda || (ws.currency || "BRL").toUpperCase();
       const now = new Date().toISOString();
       for (let i = 0; i < ins.length; i += 500) {
         const { error } = await db.from("ad_spend").upsert(
-          ins.slice(i, i + 500).map((r) => ({ ...r, workspace_id: ws.id, updated_at: now })),
+          ins.slice(i, i + 500).map((r) => ({ ...r, workspace_id: ws.id, currency: moedaDaConta, updated_at: now })),
           { onConflict: "workspace_id,date,ad_id" });
         if (error) throw new Error(error.message);
       }
@@ -117,9 +133,15 @@ export async function syncWorkspace(ws: any, days = 3) {
     } catch (e: any) {
       errors.push(`${act}: ${e?.message || e}`);
     }
-  }
-  await db.from("workspaces").update({ meta_last_sync_at: new Date().toISOString() }).eq("id", ws.id);
-  return { ok: !errors.length, msg: errors.length ? errors.join(" · ") : `${nEnt} campanhas/conjuntos/anúncios e ${nIns} linhas de gasto sincronizadas` };
+  }));
+
+  const agora = new Date().toISOString();
+  const campos: any = { meta_last_sync_at: agora };
+  if (puxarEstrutura && !errors.length) campos.meta_entities_sync_at = agora;
+  await db.from("workspaces").update(campos).eq("id", ws.id);
+
+  const parteEstrutura = puxarEstrutura ? `${nEnt} campanhas/conjuntos/anúncios e ` : "";
+  return { ok: !errors.length, msg: errors.length ? errors.join(" · ") : `${parteEstrutura}${nIns} linhas de gasto atualizadas` };
 }
 
 // ---------- ações ----------

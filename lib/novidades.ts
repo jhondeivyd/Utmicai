@@ -4,6 +4,16 @@ export type Novidade = { data: string; titulo: string; itens: string[] };
 export const NOVIDADES: Novidade[] = [
   {
     data: "2026-12-19",
+    titulo: "Moeda convertida pela cotação do dia",
+    itens: [
+      "Tudo aparece na moeda do dashboard: vendas, gastos, lucro e a tela de Pedidos.",
+      "A cotação é buscada do dia e atualizada na hora quando você toca em Atualizar.",
+      "O gasto do Meta converte pela moeda da conta de anúncio.",
+      "O botão Atualizar ficou bem mais rápido: as contas sincronizam juntas e a estrutura das campanhas só é puxada de meia em meia hora.",
+    ],
+  },
+  {
+    data: "2026-12-19",
     titulo: "Tela travada no celular",
     itens: [
       "Acabou o zoom sem querer com dois dedos ou toque duplo.",

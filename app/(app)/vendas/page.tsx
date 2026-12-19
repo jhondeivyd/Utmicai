@@ -1,6 +1,7 @@
 import Link from "next/link";
 import NoWs from "@/components/NoWs";
 import { getContext } from "@/lib/session";
+import { cotacoesDeHoje, converter } from "@/lib/fx";
 import { admin } from "@/lib/supabase/admin";
 import { resolveRange } from "@/lib/dates";
 import { money } from "@/lib/integrations";
@@ -28,10 +29,24 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<R
   const { data: sales } = await q;
   const extra: Record<string, string> = sp.s ? { s: sp.s } : {};
 
+  // tudo na moeda do dashboard, pela cotação de hoje
+  const moedaPainel = (ws.currency || "BRL").toUpperCase();
+  const precisaConverter = (sales || []).some((v: any) => (v.currency || moedaPainel).toUpperCase() !== moedaPainel);
+  let cotacao: { dia: string; taxas: Record<string, number> } | null = null;
+  if (precisaConverter) { try { cotacao = await cotacoesDeHoje(); } catch { cotacao = null; } }
+  const emMoedaDoPainel = (v: any) => {
+    const c = (v.currency || moedaPainel).toUpperCase();
+    if (!cotacao || c === moedaPainel) return Number(v.amount) || 0;
+    return converter(Number(v.amount) || 0, c, moedaPainel, cotacao.taxas);
+  };
+
   return (
     <>
       <div className="top">
-        <h1>Vendas</h1>
+        <div className="titulo-linha">
+          <h1>Vendas</h1>
+          {cotacao && <span className="nota-cotacao">em {moedaPainel} · cotação de {cotacao.dia.split("-").reverse().slice(0, 2).join("/")}</span>}
+        </div>
         <RangeBar base="/vendas" p={r.p} from={r.from} to={r.to} extra={extra} />
       </div>
       <div className="tabs" style={{ marginBottom: 12 }}>
@@ -48,7 +63,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<R
                 <td>{new Date(s.sale_date || s.created_at).toLocaleString("pt-BR", { timeZone: ws.timezone, dateStyle: "short", timeStyle: "short" })}</td>
                 <td><span className={"badge b-" + s.status}>{ST[s.status]}</span></td>
                 <td>{tipoDe(s)}</td>
-                <td className="n">{money(Number(s.amount), s.currency || ws.currency)}</td>
+                <td className="n" title={(s.currency || moedaPainel).toUpperCase() !== moedaPainel ? `Pago em ${money(Number(s.amount), s.currency)}` : undefined}>{money(emMoedaDoPainel(s), moedaPainel)}</td>
                 <td className="name">{s.product_name || "—"}</td>
                 <td>{maskEmail(s.customer_email)}</td>
                 <td>{s.utm_source || <span className="warn">sem rastreio</span>}</td>
