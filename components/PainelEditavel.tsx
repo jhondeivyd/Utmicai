@@ -37,7 +37,10 @@ export default function PainelEditavel(
   const [arrastando, setArrastando] = useState<string | null>(null);
   const [esticando, setEsticando] = useState<string | null>(null);
   const [aSalvar, setASalvar] = useState(false);
+  const [fantasma, setFantasma] = useState<{ k: string; w: number; h: number } | null>(null);
   const grade = useRef<HTMLDivElement>(null);
+  const copia = useRef<HTMLDivElement>(null);
+  const inicio = useRef({ x: 0, y: 0, dx: 0, dy: 0 });
 
   const fora = todas.filter((k) => !lista.includes(k));
 
@@ -59,10 +62,19 @@ export default function PainelEditavel(
     e.preventDefault();
     e.stopPropagation();
     const pega = e.currentTarget;
+    const quadro = pega.closest(".bloco") as HTMLElement | null;
+    if (!quadro) return;
     try { pega.setPointerCapture(e.pointerId); } catch {}
+
+    const r = quadro.getBoundingClientRect();
+    inicio.current = { x: r.left, y: r.top, dx: e.clientX - r.left, dy: e.clientY - r.top };
     setArrastando(k);
+    setFantasma({ k, w: r.width, h: r.height });
 
     const mover = (ev: PointerEvent) => {
+      // a cópia anda colada no dedo
+      const c = copia.current;
+      if (c) c.style.transform = `translate3d(${ev.clientX - inicio.current.dx}px, ${ev.clientY - inicio.current.dy}px, 0)`;
       // rola sozinho quando chega perto das bordas
       const rola = rolador();
       if (rola) {
@@ -77,6 +89,7 @@ export default function PainelEditavel(
     };
     const soltar = () => {
       setArrastando(null);
+      setFantasma(null);
       try { pega.releasePointerCapture(e.pointerId); } catch {}
       window.removeEventListener("pointermove", mover);
       window.removeEventListener("pointerup", soltar);
@@ -210,6 +223,23 @@ export default function PainelEditavel(
           );
         })}
       </div>
+
+      {fantasma && (
+        <div
+          ref={copia}
+          className="bloco-copia"
+          style={{
+            width: fantasma.w,
+            height: fantasma.h,
+            transform: `translate3d(${inicio.current.x}px, ${inicio.current.y}px, 0)`,
+          }}
+        >
+          <div className="bloco-barra">
+            <span className="bloco-nome">⠿ {mapa.get(fantasma.k)?.label}</span>
+          </div>
+          <div className="bloco-corpo">{mapa.get(fantasma.k)?.node}</div>
+        </div>
+      )}
     </>
   );
 }

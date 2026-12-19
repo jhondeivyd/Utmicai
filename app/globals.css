@@ -389,3 +389,15 @@ input,select,textarea{font-size:16px}
 .bloco-pegar:active{cursor:grabbing;background:var(--panel3)}
 .bloco-grip{color:var(--mut);font-size:13px;line-height:1;flex:none}
 .bloco.a-arrastar{opacity:.4;outline:2px dashed var(--brand);outline-offset:-2px}
+
+/* a copia que anda com o dedo */
+.bloco-copia{position:fixed;left:0;top:0;z-index:70;pointer-events:none;
+  display:flex;flex-direction:column;padding:6px;border-radius:14px;
+  border:2px solid var(--brand);background:var(--panel2);overflow:hidden;
+  box-shadow:0 22px 48px rgba(0,0,0,.55);transform-origin:top left;
+  will-change:transform}
+.bloco-copia .bloco-corpo{flex:1;min-height:0;pointer-events:none}
+/* o lugar onde ele vai cair */
+.bloco.a-arrastar{opacity:1;visibility:visible}
+.bloco.a-arrastar > *{visibility:hidden}
+.bloco.a-arrastar{border:2px dashed var(--brand);background:rgba(124,92,255,.08)}
