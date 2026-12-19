@@ -14,7 +14,7 @@ export const NOVIDADES: Novidade[] = [
     data: "2026-12-18",
     titulo: "Arrastar e esticar os quadros",
     itens: [
-      "Agora o quadro vai para onde você arrastar, sem setas.",
+      "Agora o quadro vai para onde você arrastar, pelo dedo ou pelo mouse, sem setas.",
       "Puxe o canto de baixo para deixar o quadro maior ou menor.",
       "O tamanho fica salvo junto com a ordem do painel.",
     ],

@@ -24,9 +24,9 @@ export default function PainelEditavel(
 
   const tamInicial: Tamanhos = {};
   for (const b of blocos) {
-    const guardado = tam && tam[b.key];
-    tamInicial[b.key] = Array.isArray(guardado) && guardado.length === 2
-      ? [Number(guardado[0]) || 1, Number(guardado[1]) || 1]
+    const g = tam && tam[b.key];
+    tamInicial[b.key] = Array.isArray(g) && g.length === 2
+      ? [Number(g[0]) || 1, Number(g[1]) || 1]
       : [b.span ? 2 : 1, b.alto ? 2 : 1];
   }
 
@@ -41,20 +41,61 @@ export default function PainelEditavel(
 
   const fora = todas.filter((k) => !lista.includes(k));
 
-  const soltarSobre = (alvo: string) => {
-    if (!arrastando || arrastando === alvo) return;
-    const nova = lista.filter((k) => k !== arrastando);
-    nova.splice(lista.indexOf(alvo), 0, arrastando);
-    setLista(nova);
+  // sem closure velha: a ordem nova sai sempre da ordem atual
+  const reordenar = (origem: string, alvo: string) => {
+    setLista((l) => {
+      if (origem === alvo || !l.includes(origem) || !l.includes(alvo)) return l;
+      const nova = l.filter((k) => k !== origem);
+      nova.splice(l.indexOf(alvo), 0, origem);
+      return nova;
+    });
   };
 
-  // alça do canto: arrastar para o lado muda as colunas, para baixo muda as linhas
+  const rolador = () => document.querySelector(".main") as HTMLElement | null;
+
+  // arrastar pelo cabeçalho — funciona no dedo e no mouse
+  const pegar = (e: PE<HTMLElement>, k: string) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const pega = e.currentTarget;
+    try { pega.setPointerCapture(e.pointerId); } catch {}
+    setArrastando(k);
+
+    const mover = (ev: PointerEvent) => {
+      // rola sozinho quando chega perto das bordas
+      const rola = rolador();
+      if (rola) {
+        const caixa = rola.getBoundingClientRect();
+        if (ev.clientY < caixa.top + 90) rola.scrollTop -= 14;
+        else if (ev.clientY > caixa.bottom - 90) rola.scrollTop += 14;
+      }
+      const sob = document.elementFromPoint(ev.clientX, ev.clientY);
+      const alvo = sob && (sob as HTMLElement).closest(".bloco");
+      const chave = alvo && (alvo as HTMLElement).dataset.bloco;
+      if (chave) reordenar(k, chave);
+    };
+    const soltar = () => {
+      setArrastando(null);
+      try { pega.releasePointerCapture(e.pointerId); } catch {}
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+    };
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+  };
+
+  // alça do canto: para o lado muda as colunas, para baixo muda as linhas
   const esticar = (e: PE<HTMLSpanElement>, k: string) => {
     e.preventDefault();
     e.stopPropagation();
     const g = grade.current;
     const caixa = (e.currentTarget.closest(".bloco") as HTMLElement | null)?.getBoundingClientRect();
     if (!g || !caixa) return;
+    const alca = e.currentTarget;
+    try { alca.setPointerCapture(e.pointerId); } catch {}
 
     const estilo = getComputedStyle(g);
     const colunas = estilo.gridTemplateColumns.split(" ").filter(Boolean).length || 1;
@@ -76,11 +117,14 @@ export default function PainelEditavel(
     };
     const soltar = () => {
       setEsticando(null);
+      try { alca.releasePointerCapture(e.pointerId); } catch {}
       window.removeEventListener("pointermove", mover);
       window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
     };
     window.addEventListener("pointermove", mover);
     window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
   };
 
   const reporTudo = () => {
@@ -111,7 +155,7 @@ export default function PainelEditavel(
         <div className="editar-barra">
           <div>
             <b>Editando o painel</b>
-            <div className="note">Arraste o quadro para onde quiser. Puxe o canto de baixo para mudar o tamanho. O ✕ tira do painel.</div>
+            <div className="note">Segure a barrinha ⠿ do quadro e arraste para onde quiser. Puxe o canto de baixo para mudar o tamanho. O ✕ tira do painel.</div>
           </div>
           <div className="inline">
             <button className="btn btn-ghost btn-sm" onClick={reporTudo}>Repor tudo</button>
@@ -146,15 +190,15 @@ export default function PainelEditavel(
           return (
             <div
               key={k}
+              data-bloco={k}
               className={"bloco em-edicao" + (arrastando === k ? " a-arrastar" : "") + (esticando === k ? " a-esticar" : "")}
               style={estilo}
-              draggable={esticando !== k}
-              onDragStart={() => setArrastando(k)}
-              onDragEnd={() => setArrastando(null)}
-              onDragOver={(e) => { e.preventDefault(); soltarSobre(k); }}
             >
               <div className="bloco-barra">
-                <span className="bloco-nome">⠿ {b.label}</span>
+                <span className="bloco-pegar" onPointerDown={(e) => pegar(e, k)} title="Segure e arraste">
+                  <span className="bloco-grip">⠿</span>
+                  <span className="bloco-nome">{b.label}</span>
+                </span>
                 <span className="inline">
                   <span className="bloco-medida">{c}×{r}</span>
                   <button className="bloco-bt bloco-x" onClick={() => setLista(lista.filter((x) => x !== k))} title="Tirar do painel">✕</button>

@@ -379,3 +379,13 @@ input,select,textarea{font-size:16px}
   .tabbar{position:fixed;bottom:0;transform:translateZ(0);will-change:auto}
   .gaveta-fundo{position:fixed;inset:0}
 }
+
+/* arrastar com o dedo: nada de selecionar texto nem clicar no conteudo */
+.tile-grid.editando{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tile-grid.editando *{-webkit-tap-highlight-color:transparent}
+.bloco.em-edicao{cursor:default}
+.bloco-pegar{display:flex;align-items:center;gap:6px;min-width:0;flex:1;padding:6px 4px;margin:-6px -4px;
+  touch-action:none;cursor:grab;border-radius:8px}
+.bloco-pegar:active{cursor:grabbing;background:var(--panel3)}
+.bloco-grip{color:var(--mut);font-size:13px;line-height:1;flex:none}
+.bloco.a-arrastar{opacity:.4;outline:2px dashed var(--brand);outline-offset:-2px}
