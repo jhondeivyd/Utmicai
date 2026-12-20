@@ -147,10 +147,11 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
     const n = notifyOf(ws);
     if (!saved.notified_at && n.approved) {
       const liquido = await netOf(ws, saved);
-      // título curto: venda nova (mesmo que seja a 1ª cobrança de uma assinatura) é só
-      // "Venda aprovada!". Só a renovação de uma assinatura antiga leva o 🔂.
+      // venda nova (mesmo a 1ª cobrança de uma assinatura) é "Venda aprovada".
+      // quem só pagou mais um mês é "Renovação aprovada", com o 🔂 na frente.
       const renovacao = tipo === "renovacao";
-      const titulo = `${renovacao ? "🔂 " : ""}Venda aprovada!${n.dashname ? ` | ${ws.name}` : ""}`;
+      const cabeca = renovacao ? "🔂 Renovação aprovada!" : "Venda aprovada!";
+      const titulo = `${cabeca}${n.dashname ? ` | ${ws.name}` : ""}`;
       await avisarVenda(ws, titulo, corpoDoAviso(ws, saved, liquido)).catch(() => {});
       await db.from("sales").update({ notified_at: new Date().toISOString() }).eq("id", saved.id);
     }

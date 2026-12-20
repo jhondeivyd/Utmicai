@@ -87,7 +87,7 @@ export const notifyOf = (ws: any) => ({ ...NOTIFY_DEFAULT, ...(ws?.notify || {})
 function cabecalho(sale: any, pend: boolean) {
   if (pend) return "⏳ <b>Venda pendente</b>";
   const renovacao = sale.tipo === "renovacao";
-  return `${renovacao ? "🔂 " : ""}<b>Venda aprovada!</b>`;
+  return renovacao ? "🔂 <b>Renovação aprovada!</b>" : "<b>Venda aprovada!</b>";
 }
 
 export function saleMessage(ws: any, sale: any, net?: number) {
