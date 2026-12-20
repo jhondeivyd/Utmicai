@@ -4,6 +4,14 @@ export type Novidade = { data: string; titulo: string; itens: string[] };
 export const NOVIDADES: Novidade[] = [
   {
     data: "2026-12-20",
+    titulo: "Botão de salvar não flutua mais",
+    itens: [
+      "Em Notificações, o botão ficava colado no fim da tela e tapava o texto por baixo.",
+      "Agora ele anda junto com a página, no fim das opções.",
+    ],
+  },
+  {
+    data: "2026-12-20",
     titulo: "Renovação com nome próprio no aviso",
     itens: [
       "Venda nova continua chegando como \"Venda aprovada!\".",
