@@ -8,7 +8,7 @@ import CopyBox from "@/components/CopyBox";
 import UtmBuilder from "@/components/UtmBuilder";
 import Icon from "@/components/Icon";
 import ConfirmButton from "@/components/ConfirmButton";
-import { saveSettings, testCapi, testMeta, rotateToken, saveAccounts, disconnectMeta, createConnectLink } from "./actions";
+import { saveSettings, testCapi, testMeta, rotateToken, saveAccounts, disconnectMeta, createConnectLink, gerarTokenMcp, apagarTokenMcp } from "./actions";
 import { appCreds, listAdAccounts } from "@/lib/metaoauth";
 import SaveButton from "@/components/SaveButton";
 
@@ -161,6 +161,48 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
 
       {tab === "webhooks" && (
         <div className="grid g-adv">
+          <div className="card form" style={{ gridColumn: "1/-1", borderColor: "#3a3270" }}>
+            <div className="card-h">
+              <h2>Integração com o Claude (MCP)</h2>
+              {ws.mcp_token && ctx.canEdit && (
+                <form action={apagarTokenMcp}>
+                  <input type="hidden" name="ws" value={ws.id} />
+                  <ConfirmButton className="btn btn-ghost btn-sm" msg="Apagar o token? O Claude deixa de enxergar este dashboard.">Apagar token</ConfirmButton>
+                </form>
+              )}
+            </div>
+            <p className="note">
+              Ligue o UtmCai ao Claude e pergunte pelas vendas do dia, peça a lista de campanhas por lucro,
+              pause uma campanha ou mude um orçamento — por conversa, sem abrir o painel.
+            </p>
+            {!ws.mcp_token ? (
+              ctx.canEdit ? (
+                <form action={gerarTokenMcp}>
+                  <input type="hidden" name="ws" value={ws.id} />
+                  <SaveButton className="btn btn-sm" aguarde="Gerando…">Gerar token do Claude</SaveButton>
+                </form>
+              ) : <p className="note">Peça a um gestor para gerar o token.</p>
+            ) : (
+              <>
+                <CopyBox label="Cole isto no Claude, em Configurações → Conectores → Adicionar conector personalizado" value={`${app}/api/mcp/${ws.mcp_token}`} />
+                <p className="note">
+                  Trate este endereço como senha: quem o tiver enxerga as suas vendas e pode mexer nas suas campanhas.
+                  Se vazar, apague o token e gere outro.
+                </p>
+                <div className="note" style={{ marginTop: 10 }}>
+                  <b>O que o Claude passa a poder fazer:</b>
+                  <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                    <li>Ler o resumo do período — faturamento, gasto, lucro, ROAS, vendas novas e renovações</li>
+                    <li>Listar campanhas, conjuntos ou anúncios por lucro</li>
+                    <li>Ver as últimas vendas que entraram</li>
+                    <li>Pausar e reativar campanhas</li>
+                    <li>Mudar orçamento diário</li>
+                  </ul>
+                </div>
+              </>
+            )}
+          </div>
+
           <div className="card form">
             <h2>Webhooks</h2>
             <p className="note">Cole estas URLs na plataforma de venda para o UtmCai receber cada venda.</p>

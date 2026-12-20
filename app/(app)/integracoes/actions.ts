@@ -78,6 +78,23 @@ export async function rotateToken(fd: FormData) {
   back("Novo token gerado — atualize as URLs de webhook nos checkouts");
 }
 
+export async function gerarTokenMcp(fd: FormData) {
+  const back = mkBack(fd);
+  const wsId = String(fd.get("ws"));
+  await assertCanEdit(wsId);
+  const token = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await admin().from("workspaces").update({ mcp_token: token }).eq("id", wsId);
+  back("Token do Claude gerado");
+}
+
+export async function apagarTokenMcp(fd: FormData) {
+  const back = mkBack(fd);
+  const wsId = String(fd.get("ws"));
+  await assertCanEdit(wsId);
+  await admin().from("workspaces").update({ mcp_token: null }).eq("id", wsId);
+  back("Token do Claude apagado — a ligação deixou de funcionar");
+}
+
 export async function saveAccounts(fd: FormData) {
   const back = mkBack(fd);
   const wsId = String(fd.get("ws"));

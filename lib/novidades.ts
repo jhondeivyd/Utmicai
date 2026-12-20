@@ -3,6 +3,15 @@ export type Novidade = { data: string; titulo: string; itens: string[] };
 
 export const NOVIDADES: Novidade[] = [
   {
+    data: "2026-12-20",
+    titulo: "Converse com o Claude sobre as suas vendas",
+    itens: [
+      "Em Integrações, gere o token e ligue o UtmCai ao Claude.",
+      "Pergunte como foi o dia, peça as campanhas por lucro ou as últimas vendas.",
+      "Pode também pausar campanha e mudar orçamento por conversa.",
+    ],
+  },
+  {
     data: "2026-12-19",
     titulo: "Vendas novas separadas das assinaturas",
     itens: [
