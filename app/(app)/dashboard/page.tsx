@@ -10,6 +10,7 @@ import SaveButton from "@/components/SaveButton";
 import { DailyChart, HourChart, HBars, Funnel } from "@/components/Charts";
 import { syncNow, salvarLayout } from "./actions";
 import PainelEditavel, { type Bloco } from "@/components/PainelEditavel";
+import SomDeVenda from "@/components/SomDeVenda";
 
 function Tile({ label, value, sub, tone = "", tip, hero, className = "" }: { label: string; value: string; sub?: string; tone?: string; tip?: string; hero?: boolean; className?: string }) {
   return (
@@ -188,6 +189,7 @@ export default async function Resumo({ searchParams }: { searchParams: Promise<R
       <div className="top">
         <h1>Resumo</h1>
         <div className="inline">
+          <SomDeVenda />
           <span className="updated">{lastSync === null ? "Meta nunca sincronizado" : lastSync < 2 ? "Atualizado agora mesmo" : `Atualizado há ${lastSync < 60 ? lastSync + " min" : Math.round(lastSync / 60) + " h"}`}</span>
           {ctx.canEdit && ws.meta_access_token && (
             <form action={syncNow}><input type="hidden" name="ws" value={ws.id} /><input type="hidden" name="days" value="3" /><SaveButton className="btn btn-sm" aguarde="Atualizando…">Atualizar</SaveButton></form>

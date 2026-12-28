@@ -3,6 +3,15 @@ export type Novidade = { data: string; titulo: string; itens: string[] };
 
 export const NOVIDADES: Novidade[] = [
   {
+    data: "2026-12-27",
+    titulo: "Som de caixa quando cai venda",
+    itens: [
+      "Com o Resumo aberto, toca um som de caixa registradora a cada venda nova aprovada.",
+      "O sino ao lado do botão Atualizar liga e desliga o som, e fica guardado nesse aparelho.",
+      "Clicar no sino também toca o som, para testar.",
+    ],
+  },
+  {
     data: "2026-12-20",
     titulo: "Botão de salvar não flutua mais",
     itens: [
