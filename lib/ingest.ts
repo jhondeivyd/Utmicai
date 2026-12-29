@@ -152,12 +152,12 @@ export async function ingestSale(wsEntrada: any, provider: string, sale: Normali
       const renovacao = tipo === "renovacao";
       const cabeca = renovacao ? "🔂 Renovação aprovada!" : "Venda aprovada!";
       const titulo = `${cabeca}${n.dashname ? ` | ${ws.name}` : ""}`;
-      await avisarVenda(ws, titulo, corpoDoAviso(ws, saved, liquido)).catch(() => {});
+      await avisarVenda(ws, titulo, corpoDoAviso(ws, saved, liquido), `ok-${saved.id}`).catch(() => {});
       await db.from("sales").update({ notified_at: new Date().toISOString() }).eq("id", saved.id);
     }
   } else if (saved.status === "pending" && !existing && notifyOf(ws).pending) {
-    await avisarVenda(ws, `⏳ Venda pendente${notifyOf(ws).dashname ? ` | ${ws.name}` : ""}`,
-      corpoDoAviso(ws, saved, await netOf(ws, saved))).catch(() => {});
+    await avisarVenda(ws, `⏳ Checkout iniciado (ainda não pago)${notifyOf(ws).dashname ? ` | ${ws.name}` : ""}`,
+      corpoDoAviso(ws, saved, await netOf(ws, saved)), `pend-${saved.id}`).catch(() => {});
   }
   return { id: saved.id, status: saved.status, tracked: !!(saved.utm_source || saved.utm_campaign), click: !!click };
 }

@@ -74,8 +74,10 @@ export async function avisarDashboard(ws: any, titulo: string, texto: string, ta
   return avisarUsuarios(ids, titulo, texto, tag || "utmcai-" + ws.id);
 }
 
-export async function avisarVenda(ws: any, titulo: string, texto: string) {
-  return avisarDashboard(ws, titulo, texto, "venda-" + ws.id);
+// Cada venda leva uma tag própria. Se duas vendas partilhassem a tag, a segunda
+// substituiria a primeira na bandeja do celular — e uma substituição não toca som.
+export async function avisarVenda(ws: any, titulo: string, texto: string, chave?: string) {
+  return avisarDashboard(ws, titulo, texto, `venda-${ws.id}-${chave || Date.now()}`);
 }
 
 // O resumo é montado em HTML (vinha do Telegram); no celular vai em texto simples

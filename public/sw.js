@@ -1,5 +1,5 @@
 // Service worker do UtmCai: deixa instalar o app e receber avisos de venda.
-const CACHE = "utmcai-v1";
+const CACHE = "utmcai-v2";
 
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -19,6 +19,7 @@ self.addEventListener("push", (e) => {
     icon: "/icon-192.png",
     badge: "/icon-192.png",
     tag: d.tag || "venda",
+    renotify: true,
     data: { url: d.url || "/dashboard" },
     vibrate: [60, 40, 60]
   }));
