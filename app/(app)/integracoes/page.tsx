@@ -43,10 +43,15 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
   const linked = !!ws.meta_access_token;
   const expDays = ws.meta_token_expires_at ? Math.round((new Date(ws.meta_token_expires_at).getTime() - Date.now()) / 864e5) : null;
   let adAccounts: any[] | null = null, accErr: string | null = null;
-  if (tab === "anuncios" && linked && (sp.pick || !accounts.length)) {
+  // escolhendo as contas, ou só mostrando as que já estão ligadas
+  const escolhendo = linked && (sp.pick || !accounts.length);
+  if (tab === "anuncios" && linked) {
+    // a lista vem do Meta nos dois casos: para escolher, e para mostrar o NOME
+    // de cada conta já ligada em vez do número cru.
     try { adAccounts = await listAdAccounts(ws.meta_access_token); }
-    catch (e: any) { accErr = e?.message || "Não foi possível ler as contas de anúncio"; }
+    catch (e: any) { if (escolhendo) accErr = e?.message || "Não foi possível ler as contas de anúncio"; }
   }
+  const nomeDaConta = (id: string) => (adAccounts || []).find((a: any) => a.id === id || a.id === `act_${id}` || a.id.replace("act_", "") === id.replace("act_", ""));
   const logs = tab === "testes" || tab === "webhooks" ? (await db.from("webhook_logs").select("*").eq("workspace_id", ws.id).order("created_at", { ascending: false }).limit(15)).data || [] : [];
   const clicks = tab === "testes" ? (await db.from("clicks").select("id,utm_source,utm_campaign,landing_url,created_at").eq("workspace_id", ws.id).order("created_at", { ascending: false }).limit(8)).data || [] : [];
   const when = (d: string) => new Date(d).toLocaleString("pt-BR", { timeZone: ws.timezone, dateStyle: "short", timeStyle: "short" });
@@ -131,7 +136,7 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
               {linked && !sp.pick && <Link className="btn btn-ghost btn-sm" href="/integracoes?tab=anuncios&pick=1">Alterar</Link>}</div>
             {!linked ? <p className="mut">Conecte sua conta do Facebook para ver aqui as contas de anúncio.</p> : accErr ? (
               <div className="flash e"><b>O Facebook recusou o pedido:</b> {accErr}<div className="note" style={{ marginTop: 6 }}>O token está salvo mas não dá acesso aos dados. Gere um token novo em outro Business Manager, ou clique em “Desligar”.</div></div>
-            ) : adAccounts ? (
+            ) : escolhendo && adAccounts ? (
               <form action={saveAccounts} className="form">
                 {H}
                 <p className="note">Escolha as contas que este dashboard vai acompanhar.</p>
@@ -149,7 +154,18 @@ export default async function Integracoes({ searchParams }: { searchParams: Prom
             ) : (
               <>
                 <div className="list" style={{ marginTop: 10 }}>
-                  {accounts.map((a) => <div key={a} className="int-row"><span>Conta {a.replace("act_", "")}</span><span className="ok">ativa</span></div>)}
+                  {accounts.map((a) => {
+                    const c = nomeDaConta(a);
+                    return (
+                      <div key={a} className="int-row">
+                        <span>
+                          <b>{c?.name || `Conta ${a.replace("act_", "")}`}</b>
+                          <div className="note">{a.replace("act_", "")}{c?.currency ? ` · ${c.currency}` : ""}{c?.business ? ` · ${c.business}` : ""}</div>
+                        </span>
+                        <span className="ok">ativa</span>
+                      </div>
+                    );
+                  })}
                 </div>
                 <form action={testMeta} style={{ marginTop: 12 }}>{H}<input type="hidden" name="days" value="30" /><button className="btn btn-ghost btn-sm">Sincronizar agora (últimos 30 dias)</button></form>
                 {ws.meta_last_sync_at && <p className="note" style={{ marginTop: 8 }}>Última sincronização: {when(ws.meta_last_sync_at)}</p>}

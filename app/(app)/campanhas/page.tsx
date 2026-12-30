@@ -20,10 +20,12 @@ export default async function Meta({ searchParams }: { searchParams: Promise<Rec
   const ctx = await getContext();
   if (!ctx.ws) return <NoWs />;
   const ws = ctx.ws;
-  const r = resolveRange(sp, ws.timezone);
+  // Ao abrir a tela sem filtros: últimos 7 dias e só o que está ativo.
+  // Para ver tudo, é só mudar Status para "Qualquer" no filtro.
+  const r = resolveRange({ ...sp, p: sp.p || "7d" }, ws.timezone);
   const level = (["account", "campaign", "adset", "ad"].includes(sp.l) ? sp.l : "campaign") as Level;
   const parent = sp.parent || null;
-  const st = sp.st || "";
+  const st = sp.st ?? "ACTIVE";
   const q = (sp.q || "").toLowerCase();
   const f = readFilters(sp);
 
@@ -110,7 +112,7 @@ export default async function Meta({ searchParams }: { searchParams: Promise<Rec
         </label>
         <button className="btn btn-ghost btn-sm" style={{ display: "none" }}>Filtrar</button>
       </form>
-      <FilterBar base="/campanhas" values={{ p: r.p, from: r.from, to: r.to, ...(f as any) }} keep={{ l: level, ...(parent ? { parent } : {}), ...(st ? { st } : {}), ...(sp.q ? { q: sp.q } : {}) }}
+      <FilterBar base="/campanhas" values={{ p: r.p, from: r.from, to: r.to, ...(f as any) }} keep={{ l: level, ...(parent ? { parent } : {}), ...(sp.st !== undefined ? { st: sp.st } : {}), ...(sp.q ? { q: sp.q } : {}) }}
         filters={[
           { key: "account", label: "Conta de anúncio", options: opts.accounts.map((a) => ({ value: a, label: a.replace("act_", "") })) },
           { key: "product", label: "Produto", options: opts.products.map((v) => ({ value: v, label: v })) }
