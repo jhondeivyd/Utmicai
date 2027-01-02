@@ -3,6 +3,15 @@ export type Novidade = { data: string; titulo: string; itens: string[] };
 
 export const NOVIDADES: Novidade[] = [
   {
+    data: "2027-01-02",
+    titulo: "Correção: checkouts, visualizações e compras triplicados",
+    itens: [
+      "O Meta devolve o mesmo evento repetido em três nomes diferentes, e o UtmCai estava somando os três.",
+      "Os checkouts iniciados (IC), as visualizações de página (LPV) e as compras do pixel apareciam até 3x maiores que no Gerenciador de Anúncios.",
+      "Agora conta uma vez só. Use Sincronizar agora, em Integrações, para corrigir os últimos 30 dias.",
+    ],
+  },
+  {
     data: "2026-12-27",
     titulo: "Som de caixa quando cai venda",
     itens: [

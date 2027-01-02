@@ -38,8 +38,17 @@ async function graphPost(path: string, body: Record<string, any>, token: string)
 }
 
 // ---------- gasto diário por anúncio ----------
-const actionVal = (arr: any[] | undefined, types: string[]) =>
-  (arr || []).filter((a) => types.includes(a.action_type)).reduce((s, a) => s + Number(a.value || 0), 0);
+// O Meta devolve o MESMO evento repetido em vários action_type que se sobrepõem:
+// o unificado (omni_*), o do pixel (offsite_conversion.fb_pixel_*) e o nome curto.
+// Somar os três triplica o número. Pegamos o primeiro que existir, na ordem de
+// preferência — o unificado primeiro, que é o que o Gerenciador de Anúncios mostra.
+const actionVal = (arr: any[] | undefined, types: string[]) => {
+  for (const t of types) {
+    const achou = (arr || []).find((a) => a.action_type === t);
+    if (achou) return Number(achou.value || 0);
+  }
+  return 0;
+};
 
 export async function fetchInsights(token: string, act: string, since: string, until: string) {
   const rows = await graphAll(`${act}/insights`, {
@@ -58,9 +67,9 @@ export async function fetchInsights(token: string, act: string, since: string, u
     impressions: Number(x.impressions) || 0,
     clicks: Number(x.clicks) || 0,
     link_clicks: Number(x.inline_link_clicks) || 0,
-    lpv: actionVal(x.actions, ["landing_page_view", "omni_landing_page_view"]),
-    ic: actionVal(x.actions, ["initiate_checkout", "offsite_conversion.fb_pixel_initiate_checkout", "omni_initiated_checkout"]),
-    meta_purchases: actionVal(x.actions, ["purchase", "offsite_conversion.fb_pixel_purchase", "omni_purchase"])
+    lpv: actionVal(x.actions, ["omni_landing_page_view", "landing_page_view"]),
+    ic: actionVal(x.actions, ["omni_initiated_checkout", "offsite_conversion.fb_pixel_initiate_checkout", "initiate_checkout"]),
+    meta_purchases: actionVal(x.actions, ["omni_purchase", "offsite_conversion.fb_pixel_purchase", "purchase"])
   }));
 }
 
